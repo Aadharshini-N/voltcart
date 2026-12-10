@@ -1,0 +1,16 @@
+
+# Backend (local only)
+backend/.env
+backend/*.db
+__pycache__/
+uploads/
+
+# Python virtual environment (recreate it with: python -m venv venv, then pip install -r requirements.txt)
+venv/
+.venv/
+*.pyc
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found | VoltCart</title>
+<!-- This page sits in the project root, so its links start with "customer/". If you serve it as a server 404 page
+     from deeper URLs, change the asset and link paths below to start with "/" (for example /assets/css/style.css). -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head><body>
+<div class="announce">Welcome to VoltCart. Offers will appear here.</div>
+<header class="header"><div class="container">
+  <div class="header-in">
+    <a class="logo" href="customer/home.html"><i class="bi bi-lightning-charge-fill"></i> VoltCart</a>
+    <form class="search" action="customer/shop.html" role="search">
+      <i class="bi bi-search"></i><input class="input" name="q" type="search" placeholder="Search electronics" aria-label="Search products">
+    </form>
+    <nav class="nav-links" aria-label="Main"><a href="customer/shop.html">Products</a><a href="customer/account.html#orders">Orders</a><a href="customer/help.html">Help</a></nav>
+    <div class="nav-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"><i class="bi bi-moon"></i></button>
+      <div class="menu">
+        <button class="icon-btn" type="button" aria-label="Account menu"><i class="bi bi-person"></i></button>
+        <div class="menu-list">
+          <a href="customer/account.html"><i class="bi bi-gear"></i> My account</a>
+          <a href="customer/account.html#orders"><i class="bi bi-box-seam"></i> My orders</a>
+          <a href="customer/help.html"><i class="bi bi-question-circle"></i> Help</a>
+          <a href="index.html" data-logout><i class="bi bi-box-arrow-right"></i> Sign out</a>
+        </div>
+      </div>
+      <button class="icon-btn" type="button" data-open-cart aria-label="Open cart"><i class="bi bi-cart3"></i><span class="badge">0</span></button>
+    </div>
+  </div>
+  <div class="mobile-search"><form class="search" action="customer/shop.html" role="search">
+    <i class="bi bi-search"></i><input class="input" name="q" type="search" placeholder="Search electronics" aria-label="Search products"></form></div>
+</div></header>
+
+<main><div class="container">
+  <div class="section">
+    <div class="empty"><span class="ico"><i class="bi bi-compass"></i></span>
+      <h1>Page not found.</h1>
+      <p>The page you are looking for does not exist or has moved.</p>
+      <div class="actions"><a class="btn btn-primary" href="customer/home.html">Go to home</a><a class="btn btn-light" href="customer/shop.html">Browse products</a></div></div>
+  </div>
+</div></main>
+
+<footer class="footer"><div class="container">
+  <div class="footer-grid">
+    <div><a class="logo" href="customer/home.html"><i class="bi bi-lightning-charge-fill"></i> VoltCart</a></div>
+    <div><h3>Shop</h3><a href="customer/shop.html">All products</a><a href="customer/cart.html">Cart</a><a href="customer/cart.html#checkout">Checkout</a></div>
+    <div><h3>Account</h3><a href="customer/account.html">My account</a><a href="customer/account.html#orders">My orders</a><a href="index.html" data-logout>Sign out</a></div>
+    <div><h3>Help</h3><a href="customer/help.html#faq">FAQ</a><a href="customer/help.html#contact">Contact us</a><a href="customer/help.html#policies">Policies</a></div>
+    <div><h3>Newsletter</h3>
+      <form class="newsletter" data-validate data-success="Prototype: you are not subscribed. This will work once a backend is added.">
+        <div class="field"><label for="nl-email">Email</label><input class="input" id="nl-email" name="email" type="email" autocomplete="email" required><span class="error-msg">Enter a valid email address.</span></div>
+        <button class="btn btn-primary" type="submit">Subscribe</button>
+        <div class="form-success" role="status"></div>
+      </form></div>
+  </div>
+  <div class="footer-bottom">&copy; VoltCart. Frontend prototype.</div>
+</div></footer>
+
+<div class="overlay" id="overlay" data-close-cart></div>
+<aside class="drawer" id="cart-drawer" aria-label="Shopping cart">
+  <div class="drawer-head"><h3>Your cart</h3>
+    <button class="icon-btn" type="button" data-close-cart aria-label="Close cart"><i class="bi bi-x-lg"></i></button></div>
+  <div class="drawer-body"><div class="empty flat" >
+    <span class="ico"><i class="bi bi-cart3"></i></span><h3>Your cart is empty.</h3>
+    <p>Add a product to see it here.</p><a class="btn btn-primary" href="customer/shop.html">Start shopping</a></div></div>
+</aside>
+<script src="assets/js/script.js"></script>
+</body></html>

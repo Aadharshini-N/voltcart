@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoltCart | Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head><body>
+<!-- One page, three views: login (#login), register (#register), forgot password (#forgot). Switched by script.js
+     AUTH HOOK: the login request goes in script.js, in the form validation handler (see "Auth hook" at the top of script.js).
+       login   request body: { email, password }          expected response: { token, user: { id, name, role } }
+       register request body: { name, email, phone, password, confirm_password }   same response
+       forgot  request body: { email }
+     On success script.js saves the session with Session.save(data) and opens customer/home.html. -->
+<main class="auth">
+  <section class="auth-brand">
+    <a class="logo" href="index.html"><i class="bi bi-lightning-charge-fill"></i> VoltCart</a>
+    <h1>Your next gadget starts here.</h1>
+    <p>Sign in to browse electronics, track your orders and check out faster.</p>
+  </section>
+
+  <section class="auth-form"><div class="auth-card">
+
+    <!-- LOGIN -->
+    <div data-view="login">
+      <h2>Welcome back</h2>
+      <p class="muted form-lead">Sign in to your account.</p>
+      <form data-validate data-auth="login" data-next="customer/home.html">
+        <div class="field"><label for="login-email">Email</label>
+          <input class="input" id="login-email" name="email" type="email" required autocomplete="email">
+          <span class="error-msg">Enter a valid email address.</span></div>
+        <div class="field"><label for="login-password">Password</label>
+          <div class="pw-wrap"><input class="input" id="login-password" name="password" type="password" required autocomplete="current-password">
+            <button type="button" class="pw-toggle" data-toggle-pw aria-label="Show password"><i class="bi bi-eye"></i></button>
+            <span class="error-msg">Enter your password.</span></div></div>
+        <div class="row-between"><span></span><a href="#forgot">Forgot password?</a></div>
+        <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+        <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: this form only checks the fields. No account is verified.</p>
+      </form>
+      <p class="muted form-alt">New to VoltCart? <a href="#register">Create an account</a></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div data-view="register" class="hidden">
+      <h2>Create your account</h2>
+      <p class="muted form-lead">It only takes a minute.</p>
+      <form data-validate data-auth="register" data-next="customer/home.html">
+        <div class="field"><label for="reg-name">Full name</label>
+          <input class="input" id="reg-name" name="name" required autocomplete="name"><span class="error-msg">Enter your full name.</span></div>
+        <div class="field"><label for="reg-email">Email</label>
+          <input class="input" id="reg-email" name="email" type="email" required autocomplete="email"><span class="error-msg">Enter a valid email address.</span></div>
+        <div class="field"><label for="reg-phone">Phone</label>
+          <input class="input" id="reg-phone" name="phone" type="tel" required autocomplete="tel"><span class="error-msg">Enter a valid phone number (7 to 15 digits).</span></div>
+        <div class="field"><label for="reg-password">Password</label>
+          <div class="pw-wrap"><input class="input" id="reg-password" name="password" type="password" data-min="8" required autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-toggle-pw aria-label="Show password"><i class="bi bi-eye"></i></button>
+            <span class="error-msg">Use at least 8 characters.</span></div></div>
+        <div class="field"><label for="reg-confirm">Confirm password</label>
+          <div class="pw-wrap"><input class="input" id="reg-confirm" name="confirm_password" type="password" required autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-toggle-pw aria-label="Show password"><i class="bi bi-eye"></i></button>
+            <span class="error-msg">Passwords do not match.</span></div></div>
+        <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: no account is actually created.</p>
+      </form>
+      <p class="muted form-alt">Already registered? <a href="#login">Sign in</a></p>
+    </div>
+
+    <!-- FORGOT PASSWORD -->
+    <div data-view="forgot" class="hidden">
+      <h2>Reset password</h2>
+      <p class="muted form-lead">Enter the email you registered with.</p>
+      <form data-validate data-auth="forgot" data-success="Thanks. If an account exists for this email, a reset link will be sent.">
+        <div class="field"><label for="forgot-email">Email</label>
+          <input class="input" id="forgot-email" name="email" type="email" required autocomplete="email"><span class="error-msg">Enter a valid email address.</span></div>
+        <button class="btn btn-primary btn-block" type="submit">Send reset link</button>
+        <div class="form-success" role="status"></div>
+        <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: no email is sent.</p>
+      </form>
+      <p class="form-alt"><a href="#login"><i class="bi bi-arrow-left"></i> Back to sign in</a></p>
+    </div>
+
+  </div></section>
+</main>
+<script src="assets/js/script.js"></script>
+</body></html>

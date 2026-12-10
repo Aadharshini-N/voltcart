@@ -1,0 +1,191 @@
+# VoltCart (frontend, backend-ready)
+
+The customer site and the admin panel are finished as a **frontend only**. There is no backend and nothing is stored or sent. Every list, table and chart shows an empty state, and totals show "-". Add your database and server later using this guide.
+
+## Run locally (frontend and backend together)
+You need Python 3.10 or newer. Run these in the `smartstore` folder:
+
+```
+python -m venv venv                       # optional but recommended
+venv\Scripts\activate                     # Windows   (Mac/Linux: source venv/bin/activate)
+pip install -r requirements.txt
+python -m backend.create_admin            # asks for your name, email and password (do this once)
+uvicorn backend.main:app --reload
+```
+
+Then open
+- http://localhost:8000 (customer)
+- http://localhost:8000/admin/login.html (admin)
+- http://localhost:8000/docs (automatic API documentation)
+
+Open the site through this address, not by double-clicking the HTML files: the pages now talk to the server, which also serves them.
+
+On the first start the server creates `backend/.env` (with a random `SECRET_KEY`) and the database file `backend/voltcart.db`. Both stay on your computer. Never share or upload them. The database starts empty.
+
+### What the backend does so far
+- **Tables:** `users`, `categories`, `products` and `cart_items`. Everything starts empty.
+- **Login:** customer register, login, forgot password (no email is sent yet, so no reset link arrives), logout, me. Admin login, logout, me. Passwords use bcrypt, tokens are JWT (7 days, `TOKEN_MINUTES` in `.env`). Wrong logins get one message, and 8 tries a minute per email and address are allowed.
+- **Categories (admin only):** list, add, edit, delete, reorder. Names must be unique. A category that still has products cannot be deleted.
+- **Products (admin only):** list with search, category and status filters, get, add, edit, delete, bulk delete. The list returns the newest 200 matches with a `total`.
+- **Product images:** up to 8 per product, 2 MB each, JPG, PNG or WebP only. The type is checked from the file's first bytes, not its name. Files are saved with random names in the `uploads` folder and served at `/uploads/products/...`. Images you remove, or that belong to a deleted product, are deleted from disk.
+- **Admin screens connected:** Categories, Products and Product form load and save through the API, with loading, empty and error states. Prices show in INR; change `CURRENCY` in the catalog code at the end of `admin.js` for another currency.
+- **Public files:** only `/assets`, `/customer`, `/admin`, `/uploads` and the home and 404 pages. `backend/`, `.env` and the database are never served.
+- **Route guard:** on. `admin/panel.html` needs an admin account, `customer/account.html` needs a signed-in customer.
+- **Shop (step B1):** public `GET /api/categories`, `GET /api/products` (search, category, price, stock, sort, 12 per page) and `GET /api/products/{id}` in `backend/routes/shop.py`. Only active products are shown. The home page lists categories that have products and the 8 newest products; shop.html loads the grid, filters, pages and the product page (`shop.html?id=ID#product`). Filters stay in the address bar.
+- **Cart (step B2):** table `cart_items` and `/api/cart` (GET, POST, PATCH, DELETE) in `backend/routes/cart.py`, for signed-in customers only. Quantity is checked against stock on the server, inactive products show as unavailable, and deleted products drop out by themselves. The header badge, the cart drawer, Add to cart buttons and cart.html (with save for later) all use it. The cart is kept in the database, not in the browser.
+- **Not connected yet:** shipping, tax and total in the cart summary (step B3), checkout and orders, plus the admin Dashboard, Orders, Inventory, Customers, Coupons, Banners, Reports, Staff, Activity and Settings. They show empty states until built.
+
+Your `uploads` folder and `backend/voltcart.db` hold your real data. Back them up together and do not share them. If you ran the first backend version, its empty `products` table is replaced automatically on the next start.
+
+## Structure
+HTML, CSS and JS stay in separate files. Views are switched by the URL hash. Admin pages never link to customer pages.
+
+```
+smartstore/
+  index.html              sign in, register, forgot password   (#login #register #forgot)
+  404.html                page not found
+  customer/
+    home.html  shop.html  cart.html  account.html  help.html
+  admin/
+    login.html            admin sign in
+    panel.html            all admin views (below)
+  backend/                FastAPI server (main.py, models.py, security.py, uploads.py, create_admin.py, routes/auth.py, categories.py, products.py, shop.py, cart.py)
+  uploads/                product images (created on first start, not in the zip)
+  requirements.txt        Python packages
+  assets/
+    css/style.css         customer styles       css/admin.css   admin styles
+    js/script.js          customer scripts      js/admin.js     admin scripts
+```
+
+Admin views (`admin/panel.html#...`): `#dashboard #products #product-form #categories #orders #order-detail #inventory #customers #coupons #banners #reports #staff #activity #settings`.
+
+Customer views: cart.html has `#cart` and `#checkout` (4 steps: address, delivery, payment, review) and `#confirmation`. account.html has profile, orders, addresses, wishlist, security and notification tabs, plus a signed-out state (`account.html#signed-out`).
+
+## Backend guide
+
+### 1. Set the API URLs
+`const API = { ... }` sits at the top of `assets/js/admin.js` and `assets/js/script.js`. Change the placeholder paths to your server. Nothing calls them until you use `apiFetch()`.
+
+### 2. Login (done)
+Forms marked `data-auth="login|register|forgot"` are sent by `submitAuth()` in each script. Request body: `{ email, password }`. Response: `{ token, user: { id, name, role } }`. `Session.save(data)` stores the response. `logout()` tells the server, clears the session and opens the login page. Every Logout and Sign out link has `data-logout`.
+
+### 3. Route guard (on)
+`AUTH.guard` is `true` in both scripts. Pages with `<body data-require-role="admin">` (panel.html) or `"customer"` (account.html) then redirect to the login page when nobody is signed in or the role does not match. This only hides pages. **Your server must check the token and role on every request.**
+
+### 4. Load data with `apiFetch`, `setState` and templates
+`apiFetch(url, options)` adds the token, sends objects as JSON, shows a loading cursor, shows error toasts, and signs the user out on a 401. Use `noAuth: true` for login and `quiet: true` to skip the error toast.
+
+Every table or list has `data-state` and a hidden skeleton loader and error block (with a "Try again" button) added by `initStates()`.
+
+```js
+var body = document.querySelector('[data-product-list]');
+function load() {
+  setState(body, 'loading');                          // skeleton
+  apiFetch(API.products).then(function (list) {
+    body.innerHTML = '';
+    list.forEach(function (p) {
+      var row = fromTemplate('tpl-product-row');       // copy of the hidden <template>
+      row.dataset.productId = p.id;                    // data-product-id
+      row.dataset.status = p.status;                   // data-status
+      // fill the data-... cells with p.name, p.price, ...
+      body.appendChild(row);
+    });
+    setState(body, 'ready');                           // no rows -> empty state
+    syncProducts();                                    // re-run the view's filter sync
+  }).catch(function () { setState(body, 'error', { retry: load }); });
+}
+```
+
+States: `loading` (skeleton), `empty` (the view's empty card), `error` (message and retry), `ready` (the rows). `EMPTY_MAP` in each script says which empty card belongs to which list.
+
+Row and card templates: product, category, order, inventory, customer, coupon, banner, staff, activity, recent order, low-stock item and order item (admin); review (customer). Rows carry `data-product-id`, `data-order-id`, `data-customer-id`, `data-category-id` and `data-status` where they apply.
+
+### 5. Forms
+Forms use `form[data-validate]`. On success they redirect to `data-next` or show `data-success`. Replace that with your request in the handler. Field names are: `name, description, category, price, stock, status, email, password, phone, address, city, state, pincode`. Forms with `data-api` are sent by the catalog code at the end of `admin.js` after they pass the checks (the form fires a `validsubmit` event). Product images go as `multipart/form-data` (field `images`, 2 MB and 8 images maximum, checked again on the server).
+
+### 6. Your server should
+- Validate everything again (the frontend checks are only for comfort).
+- Check the role on every admin route.
+- Return `{ message }` with a 4xx or 5xx status for errors (shown in a toast).
+- Allow only forward order status moves: pending, confirmed, packed, shipped, delivered (cancelled from pending, confirmed or packed).
+- Never accept card details through this frontend. Use a payment provider's hosted page.
+- Prefer an `httpOnly` cookie for the session over localStorage, and remove the Authorization header in `apiFetch` if you do.
+
+### Prototype-only behaviour to replace
+Notification preferences, the saved cart and the signed-in preview (`setSignedIn`) are demo behaviour in the browser. Move them to your API.
+
+## Endpoints (placeholders)
+
+### Admin (`admin.js`)
+| Area | Endpoint | Suggested calls |
+|---|---|---|
+| auth | `/api/admin/auth/login`, `/logout`, `/me` | POST, POST, GET |
+| dashboard | `/api/admin/dashboard` | GET |
+| products | `/api/admin/products` | GET (?q &category &status &limit) returns `{ items, total }`, GET /:id, POST and PATCH /:id (multipart/form-data), DELETE /:id, POST /bulk-delete `{ ids }` |
+| categories | `/api/admin/categories` | GET, POST, PATCH /:id, DELETE /:id, PATCH /reorder |
+| orders | `/api/admin/orders` | GET (?status &q &start_date &end_date), GET /:id, PATCH /:id/status |
+| customers | `/api/admin/customers` | GET, GET /:id, PATCH /:id/status |
+| inventory | `/api/admin/inventory` | GET (?q &level), PATCH /:productId |
+| coupons | `/api/admin/coupons` | GET, POST, PATCH /:id, DELETE /:id |
+| banners | `/api/admin/banners` | GET, POST (multipart), PATCH /:id, DELETE /:id |
+| reports | `/api/admin/reports` | GET (?start_date &end_date), GET /export |
+| staff | `/api/admin/staff` | GET, POST (invite), PATCH /:id, DELETE /:id |
+| permissions | `/api/admin/staff/permissions` | GET (?role), PUT |
+| activity | `/api/admin/activity` | GET (?q &action &start_date &end_date) |
+| settings | `/api/admin/settings` | GET, PATCH /profile, PATCH /tax, POST /password, PATCH /notifications |
+
+### Customer (`script.js`)
+| Area | Endpoint | Suggested calls |
+|---|---|---|
+| auth | `/api/auth/login`, `/register`, `/forgot-password`, `/logout`, `/me` | POST, POST, POST, POST, GET |
+| products | `/api/products` | GET (?q &category &price_min &price_max &stock &sort &page), GET /:id |
+| categories | `/api/categories` | GET |
+| reviews | `/api/products/:id/reviews` | GET, POST |
+| cart | `/api/cart` | GET, POST, PATCH /:productId, DELETE /:productId |
+| coupons | `/api/cart/coupon` | POST |
+| checkout | `/api/checkout` | POST (then open `#confirmation`) |
+| orders | `/api/orders` | GET, GET /:id, POST /:id/cancel, POST /:id/return |
+| account | `/api/account` | GET, PATCH, POST /password, DELETE |
+| addresses | `/api/addresses` | GET, POST, PATCH /:id, DELETE /:id |
+| wishlist | `/api/wishlist` | GET, POST, DELETE /:productId |
+| contact | `/api/contact` | POST |
+| newsletter | `/api/newsletter` | POST |
+
+## Data shapes
+Dates are `YYYY-MM-DD` (times are ISO 8601). Money is a number. The same shapes are in the comments at the top of each script.
+
+**Auth**: login `{ email, password }` returns `{ token, user: { id, name, role } }`. Register `{ name, email, phone, password, confirm_password }`. Forgot `{ email }`.
+
+**Product**: `{ id, name, description, category: categoryId, category_name, price: number, stock: integer, status: "active"|"inactive", images: string[], specs: [{ name, value }] }` (customer view uses `status: "in"|"out"` and `rating`). Add and edit send `multipart/form-data`: `name, description, category, price, stock, status`, `specs` (JSON text), `image_order` (JSON text: saved image urls and the word `"new"`, in final order) and the new files in `images`.
+
+**Category**: `{ id, name, description, position, product_count }`.
+
+**Order**: `{ id, status: "pending"|"confirmed"|"packed"|"shipped"|"delivered"|"cancelled", date, customer: { id, name, email, phone }, address: { address, city, state, pincode }, items: [{ product_id, name, quantity, price }], subtotal, shipping, tax, total, payment_method: "cod"|"upi"|"card"|"netbanking" }`. Status update: `{ status }`.
+
+**Inventory row**: `{ product_id, name, category, stock, level: "ok"|"low"|"out" }`. Update: `{ stock }`.
+
+**Customer**: `{ id, name, email, phone, joined, orders, status: "active"|"blocked", addresses: [...] }`.
+
+**Coupon**: `{ id, code, type: "percent"|"fixed", value, min_order, start_date, end_date, usage_limit, used, status }`.
+
+**Banner**: `{ id, title, image, link, order, status }`.
+
+**Staff**: `{ id, name, email, role: "admin"|"manager"|"support", status: "invited"|"active"|"disabled" }`. Permissions: `{ role, permissions: ["area:action"] }`.
+
+**Activity row**: `{ id, time, user, action: "login"|"create"|"update"|"delete"|"status", target, details }`.
+
+**Dashboard**: `{ revenue, orders, customers, products, sales: [{ date, total }], low_stock: [...], recent_orders: [...] }`.
+
+**Checkout**: `{ name, phone, address, city, state, pincode, payment_method }`.
+
+**Review**: `{ id, author, rating: 1-5, comment, date }`. New review `{ rating, comment }`.
+
+**Address**: `{ id, name, phone, address, city, state, pincode }`.
+
+**Errors**: HTTP 4xx or 5xx with `{ message }`.
+
+## Notes
+- `404.html` sits in the root, so its links start with `customer/`.
+- To add a staff role to the admin panel later, add it to `STAFF_ROLES` in `backend/routes/auth.py` and to `AUTH.roles.admin` in `admin.js`.
+- To use PostgreSQL or MySQL, set `DATABASE_URL` in `backend/.env` and install its driver.
+- Fonts (Manrope, Inter) and Bootstrap Icons load from a CDN, so the pages need internet for those.

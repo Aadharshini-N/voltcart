@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoltCart Admin | Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head><body>
+<!-- Admin sign in. Prototype: the form only checks its fields, then opens the panel.
+     AUTH HOOK: the login request goes in admin.js, in the form validation handler (see "Auth hook" at the top of admin.js).
+       request body:      { email, password }
+       expected response: { token, user: { id, name, role } }   (role "admin" is needed for panel.html)
+     On success admin.js saves the session with Session.save(data) and opens panel.html. -->
+<main class="login">
+  <div class="login-card">
+    <span class="brand"><i class="bi bi-lightning-charge-fill"></i> VoltCart Admin</span>
+    <h1>Sign in</h1>
+    <p class="muted">Use your staff account.</p>
+    <form data-validate data-auth="login" data-next="panel.html" novalidate>
+      <div class="field"><label for="ad-email">Email</label>
+        <input class="input" id="ad-email" name="email" type="email" autocomplete="username" required>
+        <span class="error-msg" aria-live="polite">Enter a valid email address.</span></div>
+      <div class="field"><label for="ad-password">Password</label>
+        <div class="pw-wrap"><input class="input" id="ad-password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" class="pw-toggle" data-toggle-pw aria-label="Show password"><i class="bi bi-eye"></i></button>
+          <span class="error-msg" aria-live="polite">Enter your password.</span></div></div>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+      <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: no account is verified.</p>
+    </form>
+  </div>
+</main>
+<script src="../assets/js/admin.js"></script>
+</body></html>
