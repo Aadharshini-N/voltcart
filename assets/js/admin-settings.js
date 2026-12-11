@@ -2,7 +2,6 @@
    Loads GET /api/admin/settings into the forms, then saves each form with its own request:
      PATCH /api/admin/settings/profile, PATCH /api/admin/settings/tax, POST /api/admin/settings/password
    The three forms have data-api, so admin.js sends them here (the validsubmit event) after its checks pass.
-   The notification toggles are not handled here: they stay a prototype in admin.js.
    Runs only on panel.html with a saved admin session. */
 (function () {
   var pf = document.querySelector('[data-profile-form]'), tf = document.querySelector('[data-tax-form]'), wf = document.querySelector('[data-password-form]');

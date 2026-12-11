@@ -13,8 +13,7 @@ const API = {
   checkout:   "/api/checkout",                         // POST { address, payment_method }  ->  Order  (opens #confirmation)
   orders:     "/api/orders",                           // GET list (?status &order_id), GET /:id, POST /:id/cancel { reason, comment }, POST /:id/return { reason, comment }
   account:    "/api/account",                          // GET, PATCH { name, email, phone }, POST /password, DELETE { password }
-  addresses:  "/api/addresses",                        // GET, POST, PATCH /:id, DELETE /:id
-  newsletter: "/api/newsletter"                        // POST { email }
+  addresses:  "/api/addresses"                         // GET, POST, PATCH /:id, DELETE /:id
 };
 
 /* ===== Data shapes (field names and types) =====
@@ -39,8 +38,6 @@ const API = {
    Address (list, modal)          { id, name, phone, address, city, state, pincode }
    Profile form                   { name, email, phone }      password form { current_password, password, confirm_password }
    Delete account                 { password }
-   Newsletter form                { email }
-   Notification preferences       { notify_orders, notify_offers, notify_newsletter: boolean }
    Errors (all endpoints)         HTTP status 4xx/5xx with { message: string } (shown in a toast by apiFetch)
 
    ===== Auth hook (login and register forms in index.html) =====
@@ -589,7 +586,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // Later: when a saved address is chosen, copy its values into the form fields (name, phone, address, city, state, pincode)
 })();
 
-/* ===== Account page: nav, order tabs and search, tracker, print, password meter, address modal, notifications (customer step 2) ===== */
+/* ===== Account page: nav, order tabs and search, tracker, print, password meter, address modal (customer step 2) ===== */
 (function () {
   var profile = document.querySelector('[data-view="profile"]');
   if (!profile || !document.querySelector('.account-nav')) return;   // only runs on customer/account.html
@@ -665,18 +662,6 @@ document.addEventListener('DOMContentLoaded', function () {
     return Math.max(1, Math.min(4, s));
   }
   pw.addEventListener('input', function () { var n = strength(pw.value); meter.dataset.level = n; meterLabel.textContent = LABELS[n]; });
-
-  // Notification toggles: remembered on this device only
-  var KEY = 'vc_notify', saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) { saved = {}; }
-  document.querySelectorAll('[data-notify]').forEach(function (box) {
-    box.checked = !!saved[box.name];
-    box.addEventListener('change', function () {
-      saved[box.name] = box.checked;
-      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (err) {}
-      toast('Preference saved on this device.', 'success');
-    });
-  });
 })();
 
 /* ===== Customer gaps (step 3): jump-to-field links and the not-signed-in state ===== */

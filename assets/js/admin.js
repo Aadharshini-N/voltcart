@@ -12,7 +12,7 @@ const API = {
   inventory:   "/api/admin/inventory",                 // GET list (?q &level), PATCH /:productId { stock }
   reports:     "/api/admin/reports",                   // GET (?start_date &end_date), GET /export (CSV)
   activity:    "/api/admin/activity",                  // GET (?q &action &start_date &end_date)
-  settings:    "/api/admin/settings"                   // GET, PATCH /profile, PATCH /tax, POST /password, PATCH /notifications
+  settings:    "/api/admin/settings"                   // GET, PATCH /profile, PATCH /tax, POST /password
 };
 
 /* ===== Data shapes (field names and types) =====
@@ -44,7 +44,6 @@ const API = {
    Settings                       profile { name, email, phone, address, city, state, pincode, description }
                                   tax { tax_rate: number (0-100), shipping_fee: number, free_shipping_min: number }
                                   password { current_password, password, confirm_password }
-                                  notifications { notify_orders, notify_stock, notify_customers, notify_summary: boolean }
    Errors (all endpoints)         HTTP status 4xx/5xx with { message: string } (shown in a toast by apiFetch)
 
    ===== Auth hook (login form in login.html) =====
@@ -623,11 +622,6 @@ document.addEventListener('DOMContentLoaded', function () {
     { name: 'password', check: function (v) { return v.length >= 8 ? '' : 'Use at least 8 characters.'; } },
     { name: 'confirm_password', check: function (v, f) { return v === f.elements.password.value ? '' : 'Passwords do not match.'; } }
   ]);
-
-  // Notification toggles: nothing is stored in the prototype
-  all('[data-notify]').forEach(function (box) {
-    box.addEventListener('change', function () { toast('Prototype: this preference is not stored.'); });
-  });
 })();
 
 

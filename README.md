@@ -60,7 +60,7 @@ smartstore/
 
 Admin views (`admin/panel.html#...`): `#dashboard #products #product-form #categories #orders #order-detail #inventory #customers #reports #activity #settings`.
 
-Customer views: cart.html has `#cart` and `#checkout` (4 steps: address, delivery, payment, review) and `#confirmation`. account.html has profile, orders, addresses, security and notification tabs, plus a signed-out state (`account.html#signed-out`).
+Customer views: cart.html has `#cart` and `#checkout` (4 steps: address, delivery, payment, review) and `#confirmation`. account.html has profile, orders, addresses and security tabs, plus a signed-out state (`account.html#signed-out`).
 
 ## Backend guide
 
@@ -113,7 +113,7 @@ Forms use `form[data-validate]`. On success they redirect to `data-next` or show
 - Prefer an `httpOnly` cookie for the session over localStorage, and remove the Authorization header in `apiFetch` if you do.
 
 ### Prototype-only behaviour to replace
-Notification preferences, the saved cart and the signed-in preview (`setSignedIn`) are demo behaviour in the browser. Move them to your API.
+The saved cart and the signed-in preview (`setSignedIn`) are demo behaviour in the browser. Move them to your API.
 
 ## Endpoints (placeholders)
 
@@ -129,7 +129,7 @@ Notification preferences, the saved cart and the signed-in preview (`setSignedIn
 | inventory | `/api/admin/inventory` | GET (?q &level), PATCH /:productId |
 | reports | `/api/admin/reports` | GET (?start_date &end_date), GET /export |
 | activity | `/api/admin/activity` | GET (?q &action &start_date &end_date) |
-| settings | `/api/admin/settings` | GET, PATCH /profile, PATCH /tax, POST /password, PATCH /notifications |
+| settings | `/api/admin/settings` | GET, PATCH /profile, PATCH /tax, POST /password |
 
 ### Customer (`script.js`)
 | Area | Endpoint | Suggested calls |
@@ -143,7 +143,6 @@ Notification preferences, the saved cart and the signed-in preview (`setSignedIn
 | orders | `/api/orders` | GET, GET /:id, POST /:id/cancel, POST /:id/return |
 | account | `/api/account` | GET, PATCH, POST /password, DELETE |
 | addresses | `/api/addresses` | GET, POST, PATCH /:id, DELETE /:id |
-| newsletter | `/api/newsletter` | POST |
 
 ## Data shapes
 Dates are `YYYY-MM-DD` (times are ISO 8601). Money is a number. The same shapes are in the comments at the top of each script.

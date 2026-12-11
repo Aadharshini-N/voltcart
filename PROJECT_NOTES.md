@@ -74,42 +74,9 @@ smartstore/
 Customer session is stored in localStorage key `vc_session`, admin session in `vc_admin_session`.
 New tables are created automatically on server start (`Base.metadata.create_all`). If a step changes an **existing** table, add a small upgrade in `init_db()`.
 
-## Progress
-| Step | What | Status |
-|---|---|---|
-| Frontend | All customer and admin pages | ✅ Done |
-| Auth | Customer register/login, admin login, route guard | ✅ Done |
-| Admin catalog | Categories, products, product images | ✅ Done |
-| B1 | Public shop API, home and shop pages | ✅ Done |
-| B2 | Cart (table, API, cart page, drawer, badge) | ✅ Done |
-| R1 | Remove coupons, wishlist, banners, staff | ✅ Done |
-| B3 | Store settings, tax and shipping, real cart totals | ✅ Done |
-| R2 | Remove the Help feature (FAQ, contact, policies) | ✅ Done |
-| B4 | Checkout and orders | ⬜ Next |
-| B5 | Customer orders (list, detail, cancel) | ⬜ |
-| B6 | Admin orders (list, detail, status) | ⬜ |
-| B7 | Admin dashboard, inventory, customers | ⬜ |
-| B8 | Customer account, addresses | ⬜ |
-| B9 | Reviews | ⬜ |
-| B10 | Move to MySQL | ⬜ |
+#
 
-## Next step
-**B4.** The owner will give the prompt.
 
-## Step prompts
-
-**B3: Store settings and totals**
-```
-Step B3: Store settings, and real totals in the cart.
-Backend:
-- New table store_settings (one row): name, email, phone, address, city, state, pincode, description, tax_rate, shipping_fee, free_shipping_min (empty values allowed).
-- /api/admin/settings (admin): GET, PATCH /profile, PATCH /tax (tax 0 to 100, fees 0 or more), POST /password { current_password, password, confirm_password }.
-- One function calc_totals(subtotal) that returns { subtotal, shipping, tax, total }. Shipping is 0 when the subtotal reaches free_shipping_min. Tax is on the subtotal. Round to 2 decimals.
-- GET /api/cart now also returns these totals.
-Frontend:
-- Admin Settings: load and save the profile, tax and password forms. The notification toggles stay as they are.
-- Cart and checkout summaries show the real subtotal, shipping, tax and total.
-```
 
 ## Starting a new chat
 Send this as the first message:

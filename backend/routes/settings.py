@@ -3,8 +3,7 @@
   PATCH  /api/admin/settings/profile    name, email, phone, address, city, state, pincode, description
   PATCH  /api/admin/settings/tax        tax_rate (0 to 100), shipping_fee (0 or more), free_shipping_min (0 or more)
   POST   /api/admin/settings/password   { current_password, password, confirm_password } for the signed-in admin
-An empty tax, fee or free-shipping box is sent as null and stored as empty.
-Notification preferences are not stored here (they are still a prototype in the frontend)."""
+An empty tax, fee or free-shipping box is sent as null and stored as empty."""
 import re
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field, field_validator

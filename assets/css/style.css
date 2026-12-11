@@ -55,8 +55,7 @@ img{max-width:100%}
 .row-between{display:flex;justify-content:space-between;align-items:center;font-size:.88rem;margin-bottom:var(--s2)}
 @media(min-width:900px){.auth{grid-template-columns:1.1fr 1fr}.auth-brand{padding:var(--s8)}}
 
-/* Announcement + header */
-.announce{background:var(--ink);color:#C7D0E0;font-size:.85rem;text-align:center;padding:8px}
+/* Header */
 .header{position:sticky;top:0;z-index:50;background:var(--header-bg);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
 .header-in{display:flex;align-items:center;gap:var(--s2);height:68px}
 .header .logo{color:var(--ink)}
@@ -302,14 +301,6 @@ img{max-width:100%}
 .tracker li.done::before{content:"\2713"}
 @media(min-width:700px){.tracker{grid-template-columns:repeat(5,1fr)}}
 
-/* Toggle switches (notifications) */
-.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);min-height:56px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
-.toggle-row small{display:block}
-.switch{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:48px;height:28px;margin:0;border-radius:999px;border:2px solid var(--muted);background:var(--surface);cursor:pointer;transition:background .17s}
-.switch::before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .17s,background .17s}
-.switch:checked{background:var(--primary);border-color:var(--primary)}
-.switch:checked::before{background:#fff;transform:translateX(20px)}
-
 /* Password strength meter: four bars plus a text label, so colour is not the only signal */
 .meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:var(--s1)}
 .meter span{height:6px;border-radius:3px;background:var(--border)}
@@ -323,7 +314,7 @@ img{max-width:100%}
 .invoice{display:none}
 @media print{
   body{background:#fff!important;color:#000!important}
-  .announce,.header,.footer,.drawer,.overlay,.toast-wrap,.cookie,.to-top,.crumbs,.account-nav,.screen-only,.modal{display:none!important}
+  .header,.footer,.drawer,.overlay,.toast-wrap,.cookie,.to-top,.crumbs,.account-nav,.screen-only,.modal{display:none!important}
   .account-layout{display:block}
   .invoice{display:block;color:#000}
   .invoice table{width:100%;border-collapse:collapse;margin:16px 0}
@@ -332,11 +323,9 @@ img{max-width:100%}
   .invoice dt,.invoice dd{color:#000}
 }
 
-/* ===== 404 and footer newsletter (customer step 3) ===== */
+/* ===== 404 (customer step 3) ===== */
 .empty h1{font-size:1.5rem;margin-bottom:4px}
 .empty .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s1)}
-.newsletter .field{margin-bottom:var(--s1)}
-.newsletter label{font-size:.9rem}
 .footer .error-msg{color:#F87171}   /* red on the dark footer: the default red is below AA */
 
 /* ===== Sign-in page spacing (replaces inline styles in index.html) ===== */
