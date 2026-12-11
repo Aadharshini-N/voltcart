@@ -14,7 +14,6 @@ const API = {
   orders:     "/api/orders",                           // GET list (?status &order_id), GET /:id, POST /:id/cancel { reason, comment }, POST /:id/return { reason, comment }
   account:    "/api/account",                          // GET, PATCH { name, email, phone }, POST /password, DELETE { password }
   addresses:  "/api/addresses",                        // GET, POST, PATCH /:id, DELETE /:id
-  contact:    "/api/contact",                          // POST (help page contact form)
   newsletter: "/api/newsletter"                        // POST { email }
 };
 
@@ -40,7 +39,6 @@ const API = {
    Address (list, modal)          { id, name, phone, address, city, state, pincode }
    Profile form                   { name, email, phone }      password form { current_password, password, confirm_password }
    Delete account                 { password }
-   Contact form                   { name, email, order_id (optional), subject, message }
    Newsletter form                { email }
    Notification preferences       { notify_orders, notify_offers, notify_newsletter: boolean }
    Errors (all endpoints)         HTTP status 4xx/5xx with { message: string } (shown in a toast by apiFetch)
@@ -203,7 +201,7 @@ function fromTemplate(id) {
 const EMPTY_MAP = {
   '#product-grid': '[data-products-empty]', '[data-order-list]': '[data-orders-empty]', '[data-address-list]': '[data-addresses-empty]',
   '[data-cart-items]': '[data-cart-empty]', '[data-saved-items]': '[data-saved-empty]',
-  '[data-policy-list]': '[data-policies-empty]', '[data-review-list]': '[data-reviews-empty]',
+  '[data-review-list]': '[data-reviews-empty]',
   '[data-home-categories]': '[data-home-cat-empty]', '[data-home-products]': '[data-home-products-empty]'
 };
 function stateEl(html) { var t = document.createElement('div'); t.innerHTML = html.trim(); return t.firstChild; }
@@ -372,15 +370,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  });
-
-  // Accordion: .acc-btn toggles the .acc-panel after it
-  document.querySelectorAll('.acc-btn').forEach(function (b) {
-    var panel = b.nextElementSibling; panel.hidden = true; b.setAttribute('aria-expanded', 'false');
-    b.addEventListener('click', function () {
-      var open = b.getAttribute('aria-expanded') === 'true';
-      b.setAttribute('aria-expanded', String(!open)); panel.hidden = open;
-    });
   });
 
   // Stepper: [data-stepper] holds ol.stepper, .step-panel[data-step="1.."], buttons [data-step-next] / [data-step-prev]
@@ -689,23 +678,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 })();
-
-/* ===== Help page: highlight the current topic in the side nav (customer step 3) ===== */
-(function () {
-  var nav = document.querySelector('.account-nav');
-  if (!nav || !document.querySelector('[data-view="faq"]')) return;   // only runs on customer/help.html
-  var links = nav.querySelectorAll('a[href^="#"]');
-  function sync() {
-    var name = location.hash.slice(1) || 'faq';
-    if (!document.querySelector('[data-view="' + name + '"]')) name = 'faq';
-    links.forEach(function (a) {
-      if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    });
-  }
-  window.addEventListener('hashchange', function () { sync(); window.scrollTo(0, 0); });
-  sync();
-})();
-
 
 /* ===== Customer gaps (step 3): jump-to-field links and the not-signed-in state ===== */
 (function () {

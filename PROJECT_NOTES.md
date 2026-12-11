@@ -50,7 +50,7 @@ Always open the site through `localhost:8000`. Do **not** use VS Code "Go Live" 
 ```
 smartstore/
   index.html, 404.html          customer sign in / register / forgot password, page not found
-  customer/                     home, shop (list + product page), cart (cart, checkout, confirmation), account, help
+  customer/                     home, shop (list + product page), cart (cart, checkout, confirmation), account
   admin/                        login.html, panel.html (all admin views, switched by #hash)
   assets/css/style.css          customer styles      assets/css/admin.css   admin styles
   assets/js/script.js           customer scripts     assets/js/admin.js     admin scripts
@@ -84,6 +84,7 @@ New tables are created automatically on server start (`Base.metadata.create_all`
 | B2 | Cart (table, API, cart page, drawer, badge) | ✅ Done |
 | R1 | Remove coupons, wishlist, banners, staff | ✅ Done |
 | B3 | Store settings, tax and shipping, real cart totals | ✅ Done |
+| R2 | Remove the Help feature (FAQ, contact, policies) | ✅ Done |
 | B4 | Checkout and orders | ⬜ Next |
 | B5 | Customer orders (list, detail, cancel) | ⬜ |
 | B6 | Admin orders (list, detail, status) | ⬜ |
@@ -93,7 +94,7 @@ New tables are created automatically on server start (`Base.metadata.create_all`
 | B10 | Move to MySQL | ⬜ |
 
 ## Next step
-**B4.** Copy its prompt from the list below.
+**B4.** The owner will give the prompt.
 
 ## Step prompts
 
@@ -108,85 +109,6 @@ Backend:
 Frontend:
 - Admin Settings: load and save the profile, tax and password forms. The notification toggles stay as they are.
 - Cart and checkout summaries show the real subtotal, shipping, tax and total.
-```
-
-**B4: Checkout and orders**
-```
-Step B4: Place real orders.
-Backend:
-- Tables orders (id, ref such as VC-20261210-0001, user_id, status, name, phone, address, city, state, pincode, payment_method, subtotal, shipping, tax, total, created_at) and order_items (order_id, product_id, name, price, quantity, stored as a snapshot at order time).
-- POST /api/checkout (customer) { name, phone, address, city, state, pincode, payment_method }. Check the fields (6-digit pincode; payment cod, upi, card or netbanking).
-- In ONE transaction: read the cart (not saved items), check each product is active with enough stock (409 with the product name if not), recalculate prices on the server, reduce stock, create the order with status "pending", and clear those cart items.
-- No real payment is taken. Return the order.
-Frontend:
-- Checkout review step lists the cart items. Place order calls the API, then opens #confirmation filled with the order ref, date, items and totals.
-- An empty cart cannot reach checkout.
-```
-
-**B5: Customer orders**
-```
-Step B5: Customers can see and cancel their orders.
-Backend (customer only, own orders only, 404 for anyone else's):
-- GET /api/orders?status=&order_id= returns a list (newest first).
-- GET /api/orders/{id} returns the full order with items.
-- POST /api/orders/{id}/cancel { reason, comment }: only from pending, confirmed or packed. Set it to cancelled, save the reason and restore the stock in one transaction.
-Frontend (account.html):
-- #orders: fill [data-order-list] from #tpl-order-row, and connect the status tabs and search.
-- "View details" opens account.html?order=ID#order-detail. Fill the tracker (setOrderStatus), items, totals and the printable invoice.
-- The cancel modal calls the API. Hide Cancel when the order can no longer be cancelled.
-```
-
-**B6: Admin orders**
-```
-Step B6: Admin manages orders.
-Backend (admin only):
-- GET /api/admin/orders?status=&q=&start_date=&end_date= returns { items, total }, with customer name, item count, total, status and date.
-- GET /api/admin/orders/{id} returns the full order with customer and items.
-- PATCH /api/admin/orders/{id}/status { status }. Forward moves only: pending > confirmed > packed > shipped > delivered. Cancelled is allowed from pending, confirmed or packed, and restores the stock.
-Frontend (panel.html):
-- #orders: fill the table from #tpl-order-row, and connect the status tabs, search and date filter.
-- "View" opens #order-detail?id. Fill the stepper, customer, address, items and totals. The status select offers only the next allowed step.
-- The invoice and packing slip print real data.
-```
-
-**B7: Dashboard, inventory and customers**
-```
-Step B7: Admin dashboard, inventory and customers.
-Backend (admin only):
-- GET /api/admin/dashboard: revenue (sum of non-cancelled orders), order count, customer count, product count, sales per day for the last 30 days, low stock (active products with stock 5 or less), latest 5 orders.
-- GET /api/admin/inventory?q=&level= with level ok, low or out. PATCH /api/admin/inventory/{product_id} { stock }.
-- GET /api/admin/customers?q=&status= with order count and joined date. GET /{id}. PATCH /{id}/status { status: active | blocked }. Admin accounts cannot be blocked.
-Frontend (panel.html):
-- Fill the dashboard stat cards, low stock list and recent orders. Draw the sales chart with plain SVG (no library).
-- Inventory table and the update stock modal.
-- Customers table, the customer drawer and the block or unblock modal.
-```
-
-**B8: Customer account**
-```
-Step B8: The account page works fully.
-Backend (customer only):
-- /api/account: GET, PATCH { name, email, phone } (email must stay unique), POST /password { current_password, password, confirm_password }, DELETE { password } (refuse while the customer has open orders).
-- Table addresses (id, user_id, name, phone, address, city, state, pincode). /api/addresses: GET, POST, PATCH /{id}, DELETE /{id}, own addresses only, 10 at most.
-Frontend:
-- account.html: load and save the profile, password, delete account, addresses (#tpl-address-card and the modal).
-- Checkout step 1 lists saved addresses. Picking one fills the address fields.
-```
-
-**B9: Reviews**
-```
-Step B9: Reviews.
-- Table reviews (product_id, user_id, rating 1-5, comment, created_at), one per customer per product. GET /api/products/{id}/reviews (public), POST (customer). Show the list and average rating on the product page.
-```
-
-**B10: Move to MySQL**
-```
-Step B10: Move the database from SQLite to MySQL on Windows.
-- Explain step by step: install MySQL Server and Workbench, create database voltcart and a user with a password, and grant access.
-- Add pymysql to requirements.txt. Set DATABASE_URL in backend/.env to mysql+pymysql://user:password@localhost:3306/voltcart?charset=utf8mb4.
-- Check the models work on MySQL (string lengths, JSON columns, dates, unique keys). Make the SQLite-only code in database.py run only for SQLite.
-- Write a small script, backend/move_to_mysql.py, that copies all existing data from voltcart.db into MySQL in the right order.
-- Show how to check the tables and data in Workbench, and how to switch back to SQLite if needed.
 ```
 
 ## Starting a new chat

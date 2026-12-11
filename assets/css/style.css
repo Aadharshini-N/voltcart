@@ -126,12 +126,6 @@ img{max-width:100%}
 .tab.active{color:var(--primary);border-color:var(--primary)}
 [data-theme="dark"] .tab.active{color:#7FA9FF;border-color:#7FA9FF}
 
-/* ===== Accordion (button.acc-btn + div.acc-panel) ===== */
-.acc-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:var(--s1)}
-.acc-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:var(--s2);min-height:44px;padding:14px 16px;background:none;border:0;font:700 1rem var(--font-head);color:var(--ink);cursor:pointer;text-align:left}
-.acc-btn i{transition:transform .17s}.acc-btn[aria-expanded="true"] i{transform:rotate(180deg)}
-.acc-panel{padding:0 16px 16px;color:var(--muted)}
-
 /* ===== Stepper (ol.stepper > li) ===== */
 .stepper{list-style:none;padding:0;display:flex;gap:var(--s1);margin-bottom:var(--s3);counter-reset:s}
 .stepper li{flex:1;display:flex;align-items:center;gap:var(--s1);font-size:.88rem;font-weight:600;color:var(--muted);counter-increment:s}
@@ -338,9 +332,7 @@ img{max-width:100%}
   .invoice dt,.invoice dd{color:#000}
 }
 
-/* ===== Help, 404 and footer newsletter (customer step 3) ===== */
-.help-intro{margin-bottom:var(--s2)}
-.acc-panel p{margin-bottom:var(--s2)}
+/* ===== 404 and footer newsletter (customer step 3) ===== */
 .empty h1{font-size:1.5rem;margin-bottom:4px}
 .empty .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s1)}
 .newsletter .field{margin-bottom:var(--s1)}

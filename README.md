@@ -46,7 +46,7 @@ smartstore/
   index.html              sign in, register, forgot password   (#login #register #forgot)
   404.html                page not found
   customer/
-    home.html  shop.html  cart.html  account.html  help.html
+    home.html  shop.html  cart.html  account.html
   admin/
     login.html            admin sign in
     panel.html            all admin views (below)
@@ -143,7 +143,6 @@ Notification preferences, the saved cart and the signed-in preview (`setSignedIn
 | orders | `/api/orders` | GET, GET /:id, POST /:id/cancel, POST /:id/return |
 | account | `/api/account` | GET, PATCH, POST /password, DELETE |
 | addresses | `/api/addresses` | GET, POST, PATCH /:id, DELETE /:id |
-| contact | `/api/contact` | POST |
 | newsletter | `/api/newsletter` | POST |
 
 ## Data shapes
