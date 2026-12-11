@@ -7,8 +7,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="../assets/css/admin.css">
 </head><body data-require-role="admin">
-<!-- Admin panel shell. Views are switched by the URL hash (#customers #coupons #banners).
-     Views: #dashboard #products #product-form #categories #customers #coupons #banners #reports #staff #activity #settings.
+<!-- Admin panel shell. Views are switched by the URL hash (#customers #reports).
+     Views: #dashboard #products #product-form #categories #customers #reports #activity #settings.
      #orders #order-detail #inventory.
      This page never links to a customer page. -->
 <div class="app">
@@ -24,11 +24,8 @@
       <a href="#orders"><i class="bi bi-receipt"></i><span>Orders</span></a>
       <a href="#inventory"><i class="bi bi-boxes"></i><span>Inventory</span></a>
       <a href="#customers"><i class="bi bi-people"></i><span>Customers</span></a>
-      <a href="#coupons"><i class="bi bi-ticket-perforated"></i><span>Coupons</span></a>
-      <a href="#banners"><i class="bi bi-image"></i><span>Banners</span></a>
       <div class="sep" role="separator"></div>
       <a href="#reports"><i class="bi bi-graph-up"></i><span>Reports</span></a>
-      <a href="#staff"><i class="bi bi-person-badge"></i><span>Staff</span></a>
       <a href="#activity"><i class="bi bi-clock-history"></i><span>Activity</span></a>
       <a href="#settings"><i class="bi bi-gear"></i><span>Settings</span></a>
     </nav>
@@ -399,7 +396,7 @@
             <tbody data-customer-list data-state="empty"></tbody>
           </table>
         </div>
-        <div class="card empty" data-customers-empty><span class="ico"><i class="bi bi-people"></i></span><h3>No customers yet.</h3><p>Customers appear here after they register.</p><a class="btn btn-primary" href="#coupons">Create a coupon</a></div>
+        <div class="card empty" data-customers-empty><span class="ico"><i class="bi bi-people"></i></span><h3>No customers yet.</h3><p>Customers appear here after they register.</p><a class="btn btn-primary" href="#products">View products</a></div>
         <div class="card empty hidden" data-customers-none><span class="ico"><i class="bi bi-search"></i></span><h3>No results.</h3><p>No customers match this search or status.</p><button class="btn" type="button" data-clear-customer-filters>Clear filters</button></div>
         <!-- Reusable customer row. JavaScript clones this and fills it from the backend. -->
         <template id="tpl-customer-row"><tr data-customer-id="" data-status="">
@@ -407,109 +404,6 @@
           <td><span class="status" data-cust-badge></span></td>
           <td><button class="btn btn-sm" type="button" data-open-drawer="drawer-customer"><i class="bi bi-eye"></i> View</button></td>
         </tr></template>
-      </section>
-
-      <!-- ===================== COUPONS ===================== -->
-      <section data-view="coupons" data-title="Coupons" class="hidden">
-        <div class="page-head"><h2>Coupons</h2></div>
-
-        <form class="card" data-validate data-coupon-form novalidate>
-          <div class="card-head"><h3>Create a coupon</h3></div>
-          <div class="form-grid">
-            <div class="field"><label for="cp-code">Code</label>
-              <input class="input" id="cp-code" name="code" autocomplete="off" maxlength="20" required aria-describedby="cp-code-hint">
-              <span class="error-msg" aria-live="polite">Use 3 to 20 letters, numbers or hyphens.</span>
-              <p class="muted hint" id="cp-code-hint">Letters, numbers and hyphens. Saved in capitals.</p></div>
-            <div class="field"><label for="cp-type">Type</label>
-              <select class="input" id="cp-type" name="type" required><option value="">Choose a type</option><option value="percent">Percent</option><option value="fixed">Fixed amount</option></select>
-              <span class="error-msg" aria-live="polite">Choose a type.</span></div>
-            <div class="field"><label for="cp-value" data-value-label>Value</label>
-              <input class="input" id="cp-value" name="value" type="number" inputmode="decimal" step="any" min="0" data-min-value="0" required>
-              <span class="error-msg" aria-live="polite">Enter a value above 0.</span></div>
-            <div class="field"><label for="cp-min">Minimum order (optional)</label>
-              <input class="input" id="cp-min" name="min_order" type="number" inputmode="decimal" step="any" min="0">
-              <span class="error-msg" aria-live="polite">Enter 0 or more.</span></div>
-            <div class="field"><label for="cp-start">Start date</label>
-              <input class="input" id="cp-start" name="start_date" type="date" required>
-              <span class="error-msg" aria-live="polite">Choose a start date.</span></div>
-            <div class="field"><label for="cp-end">End date (optional)</label>
-              <input class="input" id="cp-end" name="end_date" type="date">
-              <span class="error-msg" aria-live="polite">The end date must be on or after the start date.</span></div>
-            <div class="field"><label for="cp-limit">Usage limit (optional)</label>
-              <input class="input" id="cp-limit" name="usage_limit" type="number" inputmode="numeric" min="1" step="1">
-              <span class="error-msg" aria-live="polite">Enter a whole number of 1 or more.</span></div>
-            <div class="field"><label for="cp-status">Status</label>
-              <select class="input" id="cp-status" name="status" required><option value="">Choose a status</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
-              <span class="error-msg" aria-live="polite">Choose a status.</span></div>
-          </div>
-          <div class="toolbar"><button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i> Create coupon</button><button class="btn" type="reset">Clear</button></div>
-          <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: the form only checks the fields. No coupon is stored.</p>
-        </form>
-
-        <h3 class="list-title">All coupons</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th data-sort>Code</th><th>Type</th><th data-sort>Value</th><th data-sort>Min order</th><th data-sort>Valid</th><th data-sort>Used</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
-            <tbody data-coupon-list data-state="empty"></tbody>
-          </table>
-        </div>
-        <div class="card empty" data-coupons-empty><span class="ico"><i class="bi bi-ticket-perforated"></i></span><h3>No coupons yet.</h3><p>Create your first coupon with the form above.</p><a class="btn btn-primary" href="#coupons" data-focus="cp-code">Create a coupon</a></div>
-        <!-- Reusable coupon row. JavaScript clones this and fills it from the backend. -->
-        <template id="tpl-coupon-row"><tr data-coupon-id="" data-status="">
-          <td data-cp-code></td><td data-cp-type></td><td data-cp-value></td><td data-cp-min></td><td data-cp-valid></td><td data-cp-used></td>
-          <td><span class="status" data-cp-badge></span></td>
-          <td><div class="row-actions"><button class="btn btn-sm" type="button" data-cp-edit><i class="bi bi-pencil"></i> Edit</button>
-            <button class="btn btn-sm btn-danger" type="button" data-cp-delete><i class="bi bi-trash"></i> Delete</button></div></td>
-        </tr></template>
-      </section>
-
-      <!-- ===================== BANNERS ===================== -->
-      <section data-view="banners" data-title="Banners" class="hidden">
-        <div class="page-head"><h2>Banners</h2></div>
-
-        <form class="card" data-validate data-banner-form novalidate>
-          <div class="card-head"><h3>Add a banner</h3></div>
-          <div class="two-col">
-            <div>
-              <div class="form-grid">
-                <div class="field wide"><label for="bn-title">Title</label>
-                  <input class="input" id="bn-title" name="title" autocomplete="off" required>
-                  <span class="error-msg" aria-live="polite">Enter a title.</span></div>
-                <div class="field wide"><label for="bn-image">Image</label>
-                  <input class="input" id="bn-image" name="image" type="file" accept="image/*" required data-banner-image>
-                  <span class="error-msg" aria-live="polite">Choose an image file (up to 2 MB).</span></div>
-                <div class="field wide"><label for="bn-link">Link (optional)</label>
-                  <input class="input" id="bn-link" name="link" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com/offer">
-                  <span class="error-msg" aria-live="polite">Start the link with https:// or /.</span></div>
-                <div class="field"><label for="bn-order">Display order</label>
-                  <input class="input" id="bn-order" name="order" type="number" inputmode="numeric" min="1" step="1" data-min-value="0" data-whole required>
-                  <span class="error-msg" aria-live="polite">Enter a whole number of 1 or more.</span></div>
-                <div class="field"><span class="label-like" id="bn-status-label">Active</span>
-                  <label class="toggle"><input class="switch" id="bn-status" name="status" type="checkbox" value="active" role="switch" aria-labelledby="bn-status-label"><span class="muted" data-toggle-text>Off</span></label></div>
-              </div>
-            </div>
-            <div>
-              <span class="label-like">Preview</span>
-              <div class="banner-preview" data-banner-preview>
-                <img alt="" hidden>
-                <div class="banner-ph"><i class="bi bi-image"></i><span>No image chosen</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="toolbar"><button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i> Add banner</button><button class="btn" type="reset">Clear</button></div>
-          <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: the form only checks the fields. No banner or image is stored.</p>
-        </form>
-
-        <h3 class="list-title">All banners</h3>
-        <div class="banner-grid hidden" data-banner-list data-state="empty" aria-label="Banners"></div>
-        <div class="card empty" data-banners-empty><span class="ico"><i class="bi bi-image"></i></span><h3>No banners yet.</h3><p>Add a banner with the form above.</p><a class="btn btn-primary" href="#banners" data-focus="bn-title">Add a banner</a></div>
-        <!-- Reusable banner card. JavaScript clones this and fills it from the backend. -->
-        <template id="tpl-banner-card"><article class="card banner-card" data-banner-id="" data-status="">
-          <div class="banner-preview"><img alt="" data-bn-image></div>
-          <h4 data-bn-title></h4><p class="muted" data-bn-meta></p>
-          <div class="row-actions"><span class="status" data-bn-badge></span>
-            <button class="btn btn-sm btn-danger" type="button" data-bn-delete><i class="bi bi-trash"></i> Delete</button></div>
-        </article></template>
       </section>
 
       <!-- ===================== REPORTS ===================== -->
@@ -548,76 +442,6 @@
         </div>
       </section>
 
-      <!-- ===================== STAFF ===================== -->
-      <section data-view="staff" data-title="Staff" class="hidden">
-        <div class="page-head"><h2>Staff</h2></div>
-        <div class="stack">
-          <form class="card" data-validate novalidate>
-            <div class="card-head"><h3>Invite a staff member</h3></div>
-            <div class="form-grid">
-              <div class="field"><label for="st-name">Full name</label>
-                <input class="input" id="st-name" name="name" autocomplete="off" required>
-                <span class="error-msg" aria-live="polite">Enter a full name.</span></div>
-              <div class="field"><label for="st-email">Email</label>
-                <input class="input" id="st-email" name="email" type="email" autocomplete="off" required>
-                <span class="error-msg" aria-live="polite">Enter a valid email address.</span></div>
-              <div class="field"><label for="st-role">Role</label>
-                <select class="input" id="st-role" name="role" required><option value="">Choose a role</option><option value="admin">Admin</option><option value="manager">Manager</option><option value="support">Support</option></select>
-                <span class="error-msg" aria-live="polite">Choose a role.</span></div>
-            </div>
-            <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Send invite</button>
-            <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: no invite is sent.</p>
-          </form>
-
-          <div>
-            <h3 class="list-title">Team members</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th data-sort>Name</th><th data-sort>Email</th><th data-sort>Role</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
-                <tbody data-staff-list data-state="empty"></tbody>
-              </table>
-            </div>
-            <div class="card empty" data-staff-empty><span class="ico"><i class="bi bi-person-badge"></i></span><h3>No team members yet.</h3><p>Invite someone with the form above.</p><a class="btn btn-primary" href="#staff" data-focus="st-name">Invite a staff member</a></div>
-            <!-- Reusable staff row. JavaScript clones this and fills it from the backend. -->
-            <template id="tpl-staff-row"><tr data-staff-id="" data-status="">
-              <td data-st-name></td><td data-st-email></td><td data-st-role></td>
-              <td><span class="status" data-st-badge></span></td>
-              <td><div class="row-actions"><button class="btn btn-sm btn-danger" type="button" data-st-remove><i class="bi bi-trash"></i> Remove</button></div></td>
-            </tr></template>
-          </div>
-
-          <!-- Permissions checklist. Nothing is ticked by default. The header boxes tick a whole column. -->
-          <form class="card" data-validate novalidate>
-            <div class="card-head"><h3>Role permissions</h3></div>
-            <div class="field"><label for="pm-role">Role</label>
-              <select class="input" id="pm-role" name="role" required><option value="">Choose a role</option><option value="admin">Admin</option><option value="manager">Manager</option><option value="support">Support</option></select>
-              <span class="error-msg" aria-live="polite">Choose a role.</span></div>
-            <div class="table-wrap">
-              <table data-perm-table>
-                <thead><tr><th>Area</th>
-                  <th><label class="check-cell"><input type="checkbox" data-col-all="view"><span class="sr-only">Select all View</span></label> View</th>
-                  <th><label class="check-cell"><input type="checkbox" data-col-all="edit"><span class="sr-only">Select all Edit</span></label> Edit</th>
-                  <th><label class="check-cell"><input type="checkbox" data-col-all="delete"><span class="sr-only">Select all Delete</span></label> Delete</th></tr></thead>
-                <tbody>
-                  <tr><td>Products</td><td><label class="check-cell"><input type="checkbox" name="permissions" value="products:view" data-perm="view"><span class="sr-only">View Products</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="products:edit" data-perm="edit"><span class="sr-only">Edit Products</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="products:delete" data-perm="delete"><span class="sr-only">Delete Products</span></label></td></tr>
-                  <tr><td>Categories</td><td><label class="check-cell"><input type="checkbox" name="permissions" value="categories:view" data-perm="view"><span class="sr-only">View Categories</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="categories:edit" data-perm="edit"><span class="sr-only">Edit Categories</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="categories:delete" data-perm="delete"><span class="sr-only">Delete Categories</span></label></td></tr>
-                  <tr><td>Orders</td><td><label class="check-cell"><input type="checkbox" name="permissions" value="orders:view" data-perm="view"><span class="sr-only">View Orders</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="orders:edit" data-perm="edit"><span class="sr-only">Edit Orders</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="orders:delete" data-perm="delete"><span class="sr-only">Delete Orders</span></label></td></tr>
-                  <tr><td>Customers</td><td><label class="check-cell"><input type="checkbox" name="permissions" value="customers:view" data-perm="view"><span class="sr-only">View Customers</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="customers:edit" data-perm="edit"><span class="sr-only">Edit Customers</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="customers:delete" data-perm="delete"><span class="sr-only">Delete Customers</span></label></td></tr>
-                  <tr><td>Inventory</td><td><label class="check-cell"><input type="checkbox" name="permissions" value="inventory:view" data-perm="view"><span class="sr-only">View Inventory</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="inventory:edit" data-perm="edit"><span class="sr-only">Edit Inventory</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="inventory:delete" data-perm="delete"><span class="sr-only">Delete Inventory</span></label></td></tr>
-                  <tr><td>Coupons</td><td><label class="check-cell"><input type="checkbox" name="permissions" value="coupons:view" data-perm="view"><span class="sr-only">View Coupons</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="coupons:edit" data-perm="edit"><span class="sr-only">Edit Coupons</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="coupons:delete" data-perm="delete"><span class="sr-only">Delete Coupons</span></label></td></tr>
-                  <tr><td>Banners</td><td><label class="check-cell"><input type="checkbox" name="permissions" value="banners:view" data-perm="view"><span class="sr-only">View Banners</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="banners:edit" data-perm="edit"><span class="sr-only">Edit Banners</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="banners:delete" data-perm="delete"><span class="sr-only">Delete Banners</span></label></td></tr>
-                  <tr><td>Reports</td><td><label class="check-cell"><input type="checkbox" name="permissions" value="reports:view" data-perm="view"><span class="sr-only">View Reports</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="reports:edit" data-perm="edit"><span class="sr-only">Edit Reports</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="reports:delete" data-perm="delete"><span class="sr-only">Delete Reports</span></label></td></tr>
-                  <tr><td>Staff</td><td><label class="check-cell"><input type="checkbox" name="permissions" value="staff:view" data-perm="view"><span class="sr-only">View Staff</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="staff:edit" data-perm="edit"><span class="sr-only">Edit Staff</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="staff:delete" data-perm="delete"><span class="sr-only">Delete Staff</span></label></td></tr>
-                  <tr><td>Settings</td><td><label class="check-cell"><input type="checkbox" name="permissions" value="settings:view" data-perm="view"><span class="sr-only">View Settings</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="settings:edit" data-perm="edit"><span class="sr-only">Edit Settings</span></label></td><td><label class="check-cell"><input type="checkbox" name="permissions" value="settings:delete" data-perm="delete"><span class="sr-only">Delete Settings</span></label></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="toolbar perm-actions"><button class="btn btn-primary" type="submit">Save permissions</button><button class="btn" type="reset">Clear</button></div>
-            <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: permissions are not stored.</p>
-          </form>
-        </div>
-      </section>
-
       <!-- ===================== ACTIVITY ===================== -->
       <section data-view="activity" data-title="Activity" class="hidden">
         <div class="page-head"><h2>Activity log</h2></div>
@@ -639,7 +463,7 @@
             <tbody data-activity-list data-state="empty"></tbody>
           </table>
         </div>
-        <div class="card empty" data-activity-empty><span class="ico"><i class="bi bi-clock-history"></i></span><h3>No activity yet.</h3><p>Actions taken by staff will be listed here.</p><a class="btn btn-primary" href="#staff">Go to staff</a></div>
+        <div class="card empty" data-activity-empty><span class="ico"><i class="bi bi-clock-history"></i></span><h3>No activity yet.</h3><p>Actions taken in the admin panel will be listed here.</p><a class="btn btn-primary" href="#dashboard">Go to dashboard</a></div>
         <div class="card empty hidden" data-activity-none><span class="ico"><i class="bi bi-search"></i></span><h3>No results.</h3><p>No activity matches these filters.</p><button class="btn" type="button" data-clear-activity-filters>Clear filters</button></div>
         <!-- Reusable activity row. JavaScript clones this and fills it from the backend. data-date is "YYYY-MM-DD". -->
         <template id="tpl-activity-row"><tr data-activity-id="" data-action="" data-date="">

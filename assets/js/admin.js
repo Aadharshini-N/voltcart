@@ -10,11 +10,7 @@ const API = {
   orders:      "/api/admin/orders",                    // GET list (?status &q &start_date &end_date), GET /:id, PATCH /:id/status { status }
   customers:   "/api/admin/customers",                 // GET list (?q &status), GET /:id, PATCH /:id/status { status }
   inventory:   "/api/admin/inventory",                 // GET list (?q &level), PATCH /:productId { stock }
-  coupons:     "/api/admin/coupons",                   // GET, POST, PATCH /:id, DELETE /:id
-  banners:     "/api/admin/banners",                   // GET, POST (multipart), PATCH /:id, DELETE /:id
   reports:     "/api/admin/reports",                   // GET (?start_date &end_date), GET /export (CSV)
-  staff:       "/api/admin/staff",                     // GET, POST (invite), PATCH /:id, DELETE /:id
-  permissions: "/api/admin/staff/permissions",         // GET (?role), PUT { role, permissions }
   activity:    "/api/admin/activity",                  // GET (?q &action &start_date &end_date)
   settings:    "/api/admin/settings"                   // GET, PATCH /profile, PATCH /tax, POST /password, PATCH /notifications
 };
@@ -24,7 +20,7 @@ const API = {
    Field names match the form field names (name attributes) in panel.html.
 
    Login form (login.html)        request  { email: string, password: string }
-                                  response { token: string, user: { id, name: string, role: "admin" | "manager" | "support" } }
+                                  response { token: string, user: { id, name: string, role: "admin" } }
    Product (form + table row)     { id, name: string, description: string, category: categoryId, price: number, stock: integer,
                                     status: "active" | "inactive", images: string[] (urls, first is main), specs: [{ name, value }] }
                                   The list answers { items: [Product], total: integer } and each Product also has category_name: string.
@@ -40,12 +36,6 @@ const API = {
    Inventory row                  { product_id, name, category, stock: integer, level: "ok" | "low" | "out" }   update request { stock: integer }
    Customer (table + drawer)      { id, name, email, phone, joined, orders: integer, status: "active" | "blocked",
                                     addresses: [{ name, phone, address, city, state, pincode }] }
-   Coupon (form + table)          { id, code: string (capitals), type: "percent" | "fixed", value: number, min_order: number | null,
-                                    start_date, end_date: date | null, usage_limit: integer | null, used: integer, status: "active" | "inactive" }
-   Banner (form + grid)           { id, title: string, image: url, link: string | null, order: integer, status: "active" | "inactive" }
-   Staff (invite form + table)    { id, name, email, role: "admin" | "manager" | "support", status: "invited" | "active" | "disabled" }
-   Permissions (checklist)        { role, permissions: string[] }  each "area:action", area = products | categories | orders | customers |
-                                  inventory | coupons | banners | reports | staff | settings, action = view | edit | delete
    Activity row                   { id, time: ISO string, user: string, action: "login" | "create" | "update" | "delete" | "status", target: string, details: string }
    Dashboard                      { revenue: number, orders: integer, customers: integer, products: integer,
                                     sales: [{ date, total }], low_stock: [{ product_id, name, stock }], recent_orders: [Order] }
@@ -212,8 +202,8 @@ function fromTemplate(id) {
        }).catch(function () { setState(body, 'error', { retry: load }); });
      }  */
 const EMPTY_MAP = {
-  '[data-customer-list]': '[data-customers-empty]', '[data-coupon-list]': '[data-coupons-empty]', '[data-banner-list]': '[data-banners-empty]',
-  '[data-staff-list]': '[data-staff-empty]', '[data-activity-list]': '[data-activity-empty]', '[data-product-list]': '[data-products-empty]',
+  '[data-customer-list]': '[data-customers-empty]',
+  '[data-activity-list]': '[data-activity-empty]', '[data-product-list]': '[data-products-empty]',
   '[data-category-list]': '[data-categories-empty]', '[data-order-list]': '[data-orders-empty]', '[data-inventory-list]': '[data-inventory-empty]',
   '[data-recent-orders]': '[data-recent-empty]', '[data-lowstock-list]': '[data-lowstock-empty]', '[data-order-items-list]': '[data-order-items-empty]'
 };
@@ -460,7 +450,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('click', function (e) { var t = e.target.closest('[data-toast]'); if (t) toast(t.dataset.toast); });
 })();
 
-/* ===== Step 1: customers, coupons, banners ===== */
+/* ===== Step 1: customers ===== */
 (function () {
   if (!document.getElementById('drawer-customer')) return;   // these views only exist on panel.html
 
@@ -482,9 +472,6 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('click', function (e) {
     var o = e.target.closest('[data-open-drawer]'); if (o) openDrawer(o.dataset.openDrawer);
     if (e.target.closest('[data-close-drawer]') || e.target === scrimEl) closeDrawers();
-    // Links such as "Create a coupon" jump to the hash and focus a field
-    var fl = e.target.closest('[data-focus]');
-    if (fl) { var t = document.getElementById(fl.dataset.focus); if (t) { e.preventDefault(); t.scrollIntoView({ block: 'center' }); t.focus(); } }
   });
   document.addEventListener('keydown', function (e) {
     var d = $('.drawer.open'); if (!d || $('.modal:not([hidden])')) return;   // an open modal handles its own keys
@@ -565,42 +552,9 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   window.addFormRules = addRules;   // shared with the step 2 views below
-  // Coupons: code in capitals, percent capped at 100, end date not before start date
-  var cp = $('[data-coupon-form]');
-  cp.elements.code.addEventListener('input', function () { this.value = this.value.toUpperCase(); });
-  cp.elements.type.addEventListener('change', function () {
-    $('[data-value-label]').textContent = this.value === 'percent' ? 'Value (%)' : this.value === 'fixed' ? 'Value (amount)' : 'Value';
-  });
-  addRules(cp, [
-    { name: 'code', check: function (v) { return /^[A-Z0-9-]{3,20}$/.test(v) ? '' : 'Use 3 to 20 capital letters, numbers or hyphens.'; } },
-    { name: 'value', check: function (v, f) { return f.elements.type.value === 'percent' && parseFloat(v) > 100 ? 'A percent value cannot be above 100.' : ''; } },
-    { name: 'min_order', check: function (v) { return parseFloat(v) >= 0 ? '' : 'Enter 0 or more.'; } },
-    { name: 'end_date', check: function (v, f) { var s = f.elements.start_date.value; return s && v < s ? 'The end date must be on or after the start date.' : ''; } },
-    { name: 'usage_limit', check: function (v) { return /^[1-9]\d*$/.test(v) ? '' : 'Enter a whole number of 1 or more.'; } }
-  ]);
-
-  // Banners: image preview, link check, active switch text
-  var bn = $('[data-banner-form]'), prev = $('[data-banner-preview]'), img = prev.querySelector('img'), ph = prev.querySelector('.banner-ph');
-  var MAX = 2 * 1024 * 1024;
-  function showPreview(file) {
-    if (img.src && img.src.indexOf('blob:') === 0) URL.revokeObjectURL(img.src);
-    if (file) { img.src = URL.createObjectURL(file); img.alt = 'Preview of the chosen banner image'; }
-    else { img.removeAttribute('src'); img.alt = ''; }
-    img.hidden = !file; ph.hidden = !!file;
-  }
-  bn.elements.image.addEventListener('change', function () {
-    var f = this.files[0];
-    if (f && (!/^image\//.test(f.type) || f.size > MAX)) { this.value = ''; this.classList.add('invalid'); showPreview(null); toast('Choose an image file up to 2 MB.', 'error'); return; }
-    showPreview(f || null);
-  });
-  bn.addEventListener('reset', function () { showPreview(null); setTimeout(syncToggle, 0); });
-  addRules(bn, [{ name: 'link', check: function (v) { return /^(https?:\/\/\S+|\/\S*)$/.test(v) ? '' : 'Start the link with https:// or /.'; } }]);
-  var sw = bn.elements.status;
-  function syncToggle() { $('[data-toggle-text]', bn).textContent = sw.checked ? 'On' : 'Off'; }
-  sw.addEventListener('change', syncToggle); syncToggle();
 })();
 
-/* ===== Step 2: reports, staff, activity, settings ===== */
+/* ===== Step 2: reports, activity, settings ===== */
 (function () {
   if (!document.getElementById('report-range')) return;   // these views only exist on panel.html
 
@@ -634,16 +588,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (bad) { bad.focus(); return; }
     toast('Prototype: there is no report data to load yet.');
   });
-
-  /* --- Staff permissions: a header box ticks its whole column and follows the rows --- */
-  document.addEventListener('change', function (e) {
-    var h = e.target.closest('[data-col-all]');
-    if (h) { all('[data-perm="' + h.dataset.colAll + '"]').forEach(function (c) { c.checked = h.checked; }); return; }
-    var c = e.target.closest('[data-perm]');
-    if (c) { var col = all('[data-perm="' + c.dataset.perm + '"]'), head = $('[data-col-all="' + c.dataset.perm + '"]'); head.checked = col.every(function (x) { return x.checked; }); }
-  });
-  var pf = $('[data-perm-table]').closest('form');
-  pf.addEventListener('reset', function () { all('[data-col-all]').forEach(function (h) { h.checked = false; }); });
 
   /* --- Activity log filter. No rows exist yet, so any filter shows "No results".
          With a backend: read q, action, start_date, end_date here and call API.activity. --- */
@@ -866,32 +810,6 @@ document.addEventListener('DOMContentLoaded', function () {
     stockForm.reset(); stockForm.elements.stock.classList.remove('invalid');
     stockForm.dataset.productId = row ? row.dataset.productId || '' : '';
     $('[data-stock-product]').textContent = row && $('[data-inv-name]', row) && $('[data-inv-name]', row).textContent || 'Choose a product from the inventory list.';
-  });
-})();
-
-/* ===== Buttons inside row templates: coupon, banner and staff actions =====
-   These buttons only exist once a backend fills a list from a template, so the handlers are delegated (they work for rows added later).
-   With a backend: call apiFetch(API.coupons + '/' + id, { method: 'DELETE' }) (or banners / staff) and remove the row only when it succeeds. */
-(function () {
-  var kinds = {
-    '[data-cp-delete]': { row: 'tr', label: 'coupon' },
-    '[data-bn-delete]': { row: 'article', label: 'banner' },
-    '[data-st-remove]': { row: 'tr', label: 'team member' }
-  };
-  document.addEventListener('click', function (e) {
-    var edit = e.target.closest('[data-cp-edit]');
-    if (edit) {
-      // Copy the code from the row into the coupon form and jump to it
-      var tr = edit.closest('tr'), code = tr && tr.querySelector('[data-cp-code]'), field = document.getElementById('cp-code');
-      if (field) { if (code) field.value = code.textContent.trim(); field.scrollIntoView({ block: 'center' }); field.focus(); }
-      return;
-    }
-    Object.keys(kinds).forEach(function (sel) {
-      var b = e.target.closest(sel); if (!b) return;
-      var k = kinds[sel], row = b.closest(k.row), list = row && row.parentElement;
-      if (!row || !window.confirm('Remove this ' + k.label + '?')) return;
-      row.remove(); setState(list, 'ready'); toast('Removed.');
-    });
   });
 })();
 

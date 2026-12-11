@@ -34,19 +34,18 @@
 </div></header>
 
 <main><div class="container">
-<!-- Views: #profile, #orders, #order-detail, #addresses, #wishlist, #notifications. Switched by the hash handler in script.js -->
+<!-- Views: #profile, #orders, #order-detail, #addresses, #notifications. Switched by the hash handler in script.js -->
 <ol class="crumbs"><li><a href="home.html">Home</a></li><li>My account</li></ol>
 <!-- Not-signed-in state. Hidden by default. script.js shows it when setSignedIn(false) is called (route guard, step 4).
      To preview it now, open account.html#signed-out -->
 <section class="empty signed-out hidden" data-signed-out aria-labelledby="so-title"><span class="ico"><i class="bi bi-lock"></i></span>
-  <h1 id="so-title">You are not signed in.</h1><p>Sign in to see your profile, orders, addresses and wishlist.</p>
+  <h1 id="so-title">You are not signed in.</h1><p>Sign in to see your profile, orders and addresses.</p>
   <div class="actions"><a class="btn btn-primary" href="../index.html#login">Sign in</a><a class="btn btn-light" href="../index.html#register">Create an account</a></div></section>
 <div class="account-layout" data-account-area>
   <nav class="account-nav" aria-label="Account">
     <a href="#profile"><i class="bi bi-person"></i> Profile</a>
     <a href="#orders"><i class="bi bi-box-seam"></i> Orders</a>
     <a href="#addresses"><i class="bi bi-geo-alt"></i> Addresses</a>
-    <a href="#wishlist"><i class="bi bi-heart"></i> Wishlist</a>
     <a href="#notifications"><i class="bi bi-bell"></i> Notifications</a>
     <a href="../index.html" data-logout><i class="bi bi-box-arrow-right"></i> Sign out</a>
   </nav>
@@ -92,7 +91,7 @@
 
       <div class="card danger-zone">
         <h2 class="sub-head">Delete account</h2>
-        <p class="muted">Deleting your account removes your profile, addresses and wishlist. This cannot be undone.</p>
+        <p class="muted">Deleting your account removes your profile and addresses. This cannot be undone.</p>
         <button class="btn btn-danger" type="button" data-open-modal="modal-delete"><i class="bi bi-trash"></i> Delete my account</button>
       </div>
     </div>
@@ -185,18 +184,6 @@
       </div></li></template>
   </section>
 
-  <!-- ===== WISHLIST ===== -->
-  <section data-view="wishlist" class="hidden">
-    <h1 class="page-title">Wishlist</h1>
-    <div class="grid hidden" data-wishlist-grid data-state="empty" aria-label="Wishlist"></div>
-    <div class="empty" data-wishlist-empty><span class="ico"><i class="bi bi-heart"></i></span><h3>Your wishlist is empty.</h3><p>Tap the heart on a product to save it here.</p><a class="btn btn-primary" href="shop.html">Browse products</a></div>
-    <!-- Reusable wishlist item. JavaScript clones this and fills it from the backend. -->
-    <template id="tpl-wishlist-item"><article class="card product-card" data-product-id="">
-      <div class="media"><i class="bi bi-image"></i></div><h3></h3><div class="price"></div><span class="stock-badge" data-status></span>
-      <button class="btn btn-primary" type="button" data-add-cart>Add to cart</button>
-      <button class="link-btn danger" type="button" data-remove-wish><i class="bi bi-trash"></i> Remove</button></article></template>
-  </section>
-
   <!-- ===== NOTIFICATIONS ===== -->
   <section data-view="notifications" class="hidden">
     <h1 class="page-title">Notifications</h1>
@@ -204,8 +191,7 @@
       <div class="card"><h2 class="sub-head">Preferences</h2>
         <p class="muted">Choose what you want to hear about. Choices are kept on this device in the prototype.</p>
         <label class="toggle-row"><span><strong>Order updates</strong><small class="muted">Changes to the status of your orders.</small></span><input class="switch" type="checkbox" role="switch" name="notify_orders" data-notify></label>
-        <label class="toggle-row"><span><strong>Offers and promotions</strong><small class="muted">Deals and coupon codes.</small></span><input class="switch" type="checkbox" role="switch" name="notify_offers" data-notify></label>
-        <label class="toggle-row"><span><strong>Wishlist and stock alerts</strong><small class="muted">When a saved product changes.</small></span><input class="switch" type="checkbox" role="switch" name="notify_stock" data-notify></label>
+        <label class="toggle-row"><span><strong>Offers and promotions</strong><small class="muted">Deals and offers.</small></span><input class="switch" type="checkbox" role="switch" name="notify_offers" data-notify></label>
         <label class="toggle-row"><span><strong>Newsletter</strong><small class="muted">News from VoltCart.</small></span><input class="switch" type="checkbox" role="switch" name="notify_newsletter" data-notify></label>
       </div>
       <div><h2 class="sub-head">Recent notifications</h2>
@@ -253,7 +239,7 @@
   <div class="modal-actions"><button class="btn btn-light" type="button" data-close-modal>Keep address</button><button class="btn btn-danger" type="button" data-close-modal data-toast="Prototype: nothing was deleted.">Delete address</button></div></div></div>
 
 <div class="modal" id="modal-delete" hidden><div class="modal-box" aria-labelledby="del-title">
-  <h3 id="del-title">Delete your account?</h3><p class="muted">This removes your profile, addresses and wishlist and cannot be undone. Enter your password to confirm.</p>
+  <h3 id="del-title">Delete your account?</h3><p class="muted">This removes your profile and addresses and cannot be undone. Enter your password to confirm.</p>
   <form data-validate data-success="Prototype: your account is not deleted. This will work once a backend is added.">
     <div class="field"><label for="del-password">Password</label><input class="input" id="del-password" name="password" type="password" autocomplete="current-password" required><span class="error-msg">Enter your password.</span></div>
     <div class="form-success" role="status"></div>

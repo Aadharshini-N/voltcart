@@ -16,7 +16,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
     phone: Mapped[str] = mapped_column(String(20), default="")
     password_hash: Mapped[str] = mapped_column(String(100))
-    role: Mapped[str] = mapped_column(String(20), default="customer")      # customer | admin | manager | support
+    role: Mapped[str] = mapped_column(String(20), default="customer")      # customer | admin
     status: Mapped[str] = mapped_column(String(20), default="active")      # active | blocked
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 

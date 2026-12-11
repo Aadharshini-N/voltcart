@@ -79,13 +79,14 @@ New tables are created automatically on server start (`Base.metadata.create_all`
 | Admin catalog | Categories, products, product images | ✅ Done |
 | B1 | Public shop API, home and shop pages | ✅ Done |
 | B2 | Cart (table, API, cart page, drawer, badge) | ✅ Done |
+| R1 | Remove coupons, wishlist, banners, staff | ✅ Done |
 | B3 | Store settings, tax and shipping, real cart totals | ⬜ Next |
 | B4 | Checkout and orders | ⬜ |
 | B5 | Customer orders (list, detail, cancel) | ⬜ |
 | B6 | Admin orders (list, detail, status) | ⬜ |
 | B7 | Admin dashboard, inventory, customers | ⬜ |
-| B8 | Customer account, addresses, wishlist | ⬜ |
-| B9 | Coupons, banners, reviews | ⬜ |
+| B8 | Customer account, addresses | ⬜ |
+| B9 | Reviews | ⬜ |
 | B10 | Move to MySQL | ⬜ |
 
 ## Next step
@@ -164,22 +165,14 @@ Step B8: The account page works fully.
 Backend (customer only):
 - /api/account: GET, PATCH { name, email, phone } (email must stay unique), POST /password { current_password, password, confirm_password }, DELETE { password } (refuse while the customer has open orders).
 - Table addresses (id, user_id, name, phone, address, city, state, pincode). /api/addresses: GET, POST, PATCH /{id}, DELETE /{id}, own addresses only, 10 at most.
-- Table wishlist (user_id, product_id, unique). /api/wishlist: GET, POST { product_id }, DELETE /{product_id}.
 Frontend:
-- account.html: load and save the profile, password, delete account, addresses (#tpl-address-card and the modal) and wishlist (#tpl-wishlist-item).
-- Heart buttons on shop cards add and remove from the wishlist.
+- account.html: load and save the profile, password, delete account, addresses (#tpl-address-card and the modal).
 - Checkout step 1 lists saved addresses. Picking one fills the address fields.
 ```
 
-**B9: Coupons, banners and reviews**
+**B9: Reviews**
 ```
-Step B9: Coupons, banners and reviews.
-Coupons:
-- Table coupons (code in capitals and unique, type percent | fixed, value, min_order, start_date, end_date, usage_limit, used, status). Admin CRUD at /api/admin/coupons.
-- POST /api/cart/coupon { coupon } checks active, dates, min order and usage limit. Cart totals show the discount. Checkout saves the code and discount on the order and increases "used".
-Banners:
-- Table banners (title, image, link, order, status). Admin upload at /api/admin/banners (same image checks as products, saved in uploads/banners). Public GET /api/banners (active, in order). Show them on home.html above the categories.
-Reviews:
+Step B9: Reviews.
 - Table reviews (product_id, user_id, rating 1-5, comment, created_at), one per customer per product. GET /api/products/{id}/reviews (public), POST (customer). Show the list and average rating on the product page.
 ```
 

@@ -33,7 +33,7 @@ On the first start the server creates `backend/.env` (with a random `SECRET_KEY`
 - **Route guard:** on. `admin/panel.html` needs an admin account, `customer/account.html` needs a signed-in customer.
 - **Shop (step B1):** public `GET /api/categories`, `GET /api/products` (search, category, price, stock, sort, 12 per page) and `GET /api/products/{id}` in `backend/routes/shop.py`. Only active products are shown. The home page lists categories that have products and the 8 newest products; shop.html loads the grid, filters, pages and the product page (`shop.html?id=ID#product`). Filters stay in the address bar.
 - **Cart (step B2):** table `cart_items` and `/api/cart` (GET, POST, PATCH, DELETE) in `backend/routes/cart.py`, for signed-in customers only. Quantity is checked against stock on the server, inactive products show as unavailable, and deleted products drop out by themselves. The header badge, the cart drawer, Add to cart buttons and cart.html (with save for later) all use it. The cart is kept in the database, not in the browser.
-- **Not connected yet:** shipping, tax and total in the cart summary (step B3), checkout and orders, plus the admin Dashboard, Orders, Inventory, Customers, Coupons, Banners, Reports, Staff, Activity and Settings. They show empty states until built.
+- **Not connected yet:** shipping, tax and total in the cart summary (step B3), checkout and orders, plus the admin Dashboard, Orders, Inventory, Customers, Reports, Activity and Settings. They show empty states until built.
 
 Your `uploads` folder and `backend/voltcart.db` hold your real data. Back them up together and do not share them. If you ran the first backend version, its empty `products` table is replaced automatically on the next start.
 
@@ -57,9 +57,9 @@ smartstore/
     js/script.js          customer scripts      js/admin.js     admin scripts
 ```
 
-Admin views (`admin/panel.html#...`): `#dashboard #products #product-form #categories #orders #order-detail #inventory #customers #coupons #banners #reports #staff #activity #settings`.
+Admin views (`admin/panel.html#...`): `#dashboard #products #product-form #categories #orders #order-detail #inventory #customers #reports #activity #settings`.
 
-Customer views: cart.html has `#cart` and `#checkout` (4 steps: address, delivery, payment, review) and `#confirmation`. account.html has profile, orders, addresses, wishlist, security and notification tabs, plus a signed-out state (`account.html#signed-out`).
+Customer views: cart.html has `#cart` and `#checkout` (4 steps: address, delivery, payment, review) and `#confirmation`. account.html has profile, orders, addresses, security and notification tabs, plus a signed-out state (`account.html#signed-out`).
 
 ## Backend guide
 
@@ -98,7 +98,7 @@ function load() {
 
 States: `loading` (skeleton), `empty` (the view's empty card), `error` (message and retry), `ready` (the rows). `EMPTY_MAP` in each script says which empty card belongs to which list.
 
-Row and card templates: product, category, order, inventory, customer, coupon, banner, staff, activity, recent order, low-stock item and order item (admin); review (customer). Rows carry `data-product-id`, `data-order-id`, `data-customer-id`, `data-category-id` and `data-status` where they apply.
+Row and card templates: product, category, order, inventory, customer, activity, recent order, low-stock item and order item (admin); review (customer). Rows carry `data-product-id`, `data-order-id`, `data-customer-id`, `data-category-id` and `data-status` where they apply.
 
 ### 5. Forms
 Forms use `form[data-validate]`. On success they redirect to `data-next` or show `data-success`. Replace that with your request in the handler. Field names are: `name, description, category, price, stock, status, email, password, phone, address, city, state, pincode`. Forms with `data-api` are sent by the catalog code at the end of `admin.js` after they pass the checks (the form fires a `validsubmit` event). Product images go as `multipart/form-data` (field `images`, 2 MB and 8 images maximum, checked again on the server).
@@ -126,11 +126,7 @@ Notification preferences, the saved cart and the signed-in preview (`setSignedIn
 | orders | `/api/admin/orders` | GET (?status &q &start_date &end_date), GET /:id, PATCH /:id/status |
 | customers | `/api/admin/customers` | GET, GET /:id, PATCH /:id/status |
 | inventory | `/api/admin/inventory` | GET (?q &level), PATCH /:productId |
-| coupons | `/api/admin/coupons` | GET, POST, PATCH /:id, DELETE /:id |
-| banners | `/api/admin/banners` | GET, POST (multipart), PATCH /:id, DELETE /:id |
 | reports | `/api/admin/reports` | GET (?start_date &end_date), GET /export |
-| staff | `/api/admin/staff` | GET, POST (invite), PATCH /:id, DELETE /:id |
-| permissions | `/api/admin/staff/permissions` | GET (?role), PUT |
 | activity | `/api/admin/activity` | GET (?q &action &start_date &end_date) |
 | settings | `/api/admin/settings` | GET, PATCH /profile, PATCH /tax, POST /password, PATCH /notifications |
 
@@ -142,12 +138,10 @@ Notification preferences, the saved cart and the signed-in preview (`setSignedIn
 | categories | `/api/categories` | GET |
 | reviews | `/api/products/:id/reviews` | GET, POST |
 | cart | `/api/cart` | GET, POST, PATCH /:productId, DELETE /:productId |
-| coupons | `/api/cart/coupon` | POST |
 | checkout | `/api/checkout` | POST (then open `#confirmation`) |
 | orders | `/api/orders` | GET, GET /:id, POST /:id/cancel, POST /:id/return |
 | account | `/api/account` | GET, PATCH, POST /password, DELETE |
 | addresses | `/api/addresses` | GET, POST, PATCH /:id, DELETE /:id |
-| wishlist | `/api/wishlist` | GET, POST, DELETE /:productId |
 | contact | `/api/contact` | POST |
 | newsletter | `/api/newsletter` | POST |
 
@@ -166,12 +160,6 @@ Dates are `YYYY-MM-DD` (times are ISO 8601). Money is a number. The same shapes 
 
 **Customer**: `{ id, name, email, phone, joined, orders, status: "active"|"blocked", addresses: [...] }`.
 
-**Coupon**: `{ id, code, type: "percent"|"fixed", value, min_order, start_date, end_date, usage_limit, used, status }`.
-
-**Banner**: `{ id, title, image, link, order, status }`.
-
-**Staff**: `{ id, name, email, role: "admin"|"manager"|"support", status: "invited"|"active"|"disabled" }`. Permissions: `{ role, permissions: ["area:action"] }`.
-
 **Activity row**: `{ id, time, user, action: "login"|"create"|"update"|"delete"|"status", target, details }`.
 
 **Dashboard**: `{ revenue, orders, customers, products, sales: [{ date, total }], low_stock: [...], recent_orders: [...] }`.
@@ -186,6 +174,5 @@ Dates are `YYYY-MM-DD` (times are ISO 8601). Money is a number. The same shapes 
 
 ## Notes
 - `404.html` sits in the root, so its links start with `customer/`.
-- To add a staff role to the admin panel later, add it to `STAFF_ROLES` in `backend/routes/auth.py` and to `AUTH.roles.admin` in `admin.js`.
 - To use PostgreSQL or MySQL, set `DATABASE_URL` in `backend/.env` and install its driver.
 - Fonts (Manrope, Inter) and Bootstrap Icons load from a CDN, so the pages need internet for those.

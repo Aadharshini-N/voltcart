@@ -10,12 +10,10 @@ const API = {
   categories: "/api/categories",                       // GET
   reviews:    "/api/products/:id/reviews",             // GET, POST { rating, comment }   (replace :id)
   cart:       "/api/cart",                             // GET, POST { product_id, quantity }, PATCH /:productId { quantity, saved }, DELETE /:productId
-  coupons:    "/api/cart/coupon",                      // POST { coupon }
   checkout:   "/api/checkout",                         // POST { address, payment_method }  ->  Order  (opens #confirmation)
   orders:     "/api/orders",                           // GET list (?status &order_id), GET /:id, POST /:id/cancel { reason, comment }, POST /:id/return { reason, comment }
   account:    "/api/account",                          // GET, PATCH { name, email, phone }, POST /password, DELETE { password }
   addresses:  "/api/addresses",                        // GET, POST, PATCH /:id, DELETE /:id
-  wishlist:   "/api/wishlist",                         // GET, POST { product_id }, DELETE /:productId
   contact:    "/api/contact",                          // POST (help page contact form)
   newsletter: "/api/newsletter"                        // POST { email }
 };
@@ -33,7 +31,6 @@ const API = {
    Filters (shop sidebar)         { category, price_min: number, price_max: number, stock: "" | "in" | "out", sort: "" | "price_asc" | "price_desc" | "newest" }
    Review                         { id, author: string, rating: integer (1-5), comment: string, date }     new review request { rating, comment }
    Cart row                       { product_id, name, price: number, quantity: integer, status: "in" | "out", saved: boolean (saved for later) }
-   Coupon form                    request { coupon: string }
    Checkout form                  { name, phone, address, city, state, pincode, payment_method: "cod" | "upi" | "card" | "netbanking" }
                                   No card details are ever collected by this frontend.
    Order (list, detail, confirmation) { id, status: "pending" | "confirmed" | "packed" | "shipped" | "delivered" | "cancelled", date,
@@ -43,10 +40,9 @@ const API = {
    Address (list, modal)          { id, name, phone, address, city, state, pincode }
    Profile form                   { name, email, phone }      password form { current_password, password, confirm_password }
    Delete account                 { password }
-   Wishlist item                  { product_id, name, price, status: "in" | "out" }
    Contact form                   { name, email, order_id (optional), subject, message }
    Newsletter form                { email }
-   Notification preferences       { notify_orders, notify_offers, notify_stock, notify_newsletter: boolean }
+   Notification preferences       { notify_orders, notify_offers, notify_newsletter: boolean }
    Errors (all endpoints)         HTTP status 4xx/5xx with { message: string } (shown in a toast by apiFetch)
 
    ===== Auth hook (login and register forms in index.html) =====
@@ -206,7 +202,7 @@ function fromTemplate(id) {
      }  */
 const EMPTY_MAP = {
   '#product-grid': '[data-products-empty]', '[data-order-list]': '[data-orders-empty]', '[data-address-list]': '[data-addresses-empty]',
-  '[data-wishlist-grid]': '[data-wishlist-empty]', '[data-cart-items]': '[data-cart-empty]', '[data-saved-items]': '[data-saved-empty]',
+  '[data-cart-items]': '[data-cart-empty]', '[data-saved-items]': '[data-saved-empty]',
   '[data-policy-list]': '[data-policies-empty]', '[data-review-list]': '[data-reviews-empty]',
   '[data-home-categories]': '[data-home-cat-empty]', '[data-home-products]': '[data-home-products-empty]'
 };
@@ -444,7 +440,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 })();
 
-/* ===== Shop: layout toggle, filters, chips, quantity, share, wishlist, compare ===== */
+/* ===== Shop: layout toggle, filters, chips, quantity, share, compare ===== */
 (function () {
   var grid = document.getElementById('product-grid');
   if (!grid) return;
@@ -495,7 +491,7 @@ document.addEventListener('DOMContentLoaded', function () {
   form.addEventListener('submit', function (e) { e.preventDefault(); showChips(); filters(false); });
   form.addEventListener('reset', function () { setTimeout(showChips, 0); });
 
-  // Quantity selector, copy link, wishlist heart, compare (max 3)
+  // Quantity selector, copy link, compare (max 3)
   document.addEventListener('click', function (e) {
     var q = e.target.closest('[data-qty]');
     if (q) {
@@ -508,8 +504,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { toast('Link copied', 'success'); });
       else toast('Copy the link from the address bar.');
     }
-    var w = e.target.closest('[data-wish]');
-    if (w) { var on = w.getAttribute('aria-pressed') !== 'true'; w.setAttribute('aria-pressed', String(on)); w.querySelector('i').className = on ? 'bi bi-heart-fill' : 'bi bi-heart'; toast(on ? 'Added to wishlist' : 'Removed from wishlist'); }
   });
   document.addEventListener('change', function (e) {
     if (!e.target.matches('[data-compare]')) return;
@@ -734,21 +728,6 @@ document.addEventListener('DOMContentLoaded', function () {
   window.setSignedIn = function (on) { signedIn = !!on; render(); };
   window.addEventListener('hashchange', render);
   render();
-})();
-
-/* ===== Buttons inside row templates: add to cart and wishlist remove =====
-   These buttons only exist once a backend fills a list from a template, so the handlers are delegated (they work for rows added later).
-   With a backend: call apiFetch(API.cart, { method: 'POST', body: { product_id, quantity: 1 } }) and apiFetch(API.wishlist + '/' + id, { method: 'DELETE' }) first. */
-(function () {
-  document.addEventListener('click', function (e) {
-    // [data-add-cart] (Add to cart on product cards) is handled by the Cart block (step B2, end of this file)
-    var rm = e.target.closest('[data-remove-wish]');
-    if (rm) {
-      var item = rm.closest('[data-product-id], article, li'), grid = item && item.parentElement;
-      // apiFetch(API.wishlist + '/' + item.dataset.productId, { method: 'DELETE' })
-      if (item) { item.remove(); setState(grid, 'ready'); toast('Removed from wishlist.'); }
-    }
-  });
 })();
 
 /* ===== Shop data (step B1): home page, product list and product page load from the backend =====
