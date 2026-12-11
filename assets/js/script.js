@@ -924,7 +924,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* ===== Cart (step B2): badge, drawer, Add to cart buttons and the cart page, all from /api/cart =====
    Only signed-in customers have a cart. Every cart call answers with the whole cart:
-     { items: [{ product_id, name, price, image, quantity, stock, status: "in"|"out"|"unavailable", saved }], count, subtotal }
+     { items: [{ product_id, name, price, image, quantity, stock, status: "in"|"out"|"unavailable", saved }], count,
+       subtotal, shipping, tax, total }     (the totals come from the server: store settings, tax and free-shipping rule)
    Cart.render(cart) redraws everything from that one answer, so the page never guesses. */
 (function () {
   var money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
@@ -1005,13 +1006,21 @@ document.addEventListener('DOMContentLoaded', function () {
     if (i.saved && i.status !== 'in') later.disabled = true;           // nothing to buy, so it cannot go back into the cart
     return row;
   }
+  // ---- Order summaries (cart page and checkout): subtotal, shipping, tax and total, in that order ----
+  function renderSummary(box, cart) {
+    if (!box) return;
+    var has = !!(cart && cart.count), values = has ? [cart.subtotal, cart.shipping, cart.tax, cart.total] : [];
+    box.querySelectorAll('.summary-row dd').forEach(function (dd, n) { dd.textContent = has ? price(values[n]) : '-'; });
+  }
+  function renderSummaries(cart) {
+    renderSummary(document.querySelector('[data-view="cart"] .summary'), cart);
+    renderSummary(document.querySelector('[data-view="checkout"] .summary'), cart);
+  }
   function renderPage(cart) {
     if (!listCart) return;
     listCart.innerHTML = ''; listSaved.innerHTML = '';
     (cart ? cart.items : []).forEach(function (i) { (i.saved ? listSaved : listCart).appendChild(fillRow(i)); });
     setState(listCart, 'ready'); setState(listSaved, 'ready');
-    // Summary: the subtotal is real now. Shipping, tax and total come in step B3 (store settings).
-    var sub = cartView.querySelector('.summary .summary-row dd'); if (sub) sub.textContent = cart && cart.count ? price(cart.subtotal) : '-';
     var go = cartView.querySelector('.summary a[href="#checkout"]');
     if (go) { var off = !cart || !cart.count; go.classList.toggle('is-disabled', off); go.setAttribute('aria-disabled', String(off)); }
   }
@@ -1054,7 +1063,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ---- Shared ----
-  Cart.render = function (cart) { Cart.data = cart; renderBadge(cart); renderDrawer(cart); renderPage(cart); };
+  Cart.render = function (cart) { Cart.data = cart; renderBadge(cart); renderDrawer(cart); renderPage(cart); renderSummaries(cart); };
   Cart.load = function () {
     if (!signedIn()) { Cart.render(null); return Promise.resolve(null); }
     if (listCart) { setState(listCart, 'loading'); }

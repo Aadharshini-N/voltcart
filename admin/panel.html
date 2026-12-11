@@ -475,7 +475,7 @@
       <section data-view="settings" data-title="Settings" class="hidden">
         <div class="page-head"><h2>Settings</h2></div>
         <div class="stack">
-          <form class="card" data-validate data-profile-form novalidate>
+          <form class="card" data-validate data-api data-profile-form novalidate>
             <div class="card-head"><h3>Store profile</h3></div>
             <div class="form-grid">
               <div class="field"><label for="sp-name">Store name</label><input class="input" id="sp-name" name="name" autocomplete="organization" required><span class="error-msg" aria-live="polite">Enter the store name.</span></div>
@@ -491,7 +491,7 @@
           </form>
 
           <!-- Tax and shipping: no default values. Leave a box empty to skip that charge. -->
-          <form class="card" data-validate data-tax-form novalidate>
+          <form class="card" data-validate data-api data-tax-form novalidate>
             <div class="card-head"><h3>Tax and shipping</h3></div>
             <div class="form-grid">
               <div class="field"><label for="ts-tax">Tax rate (%)</label><input class="input" id="ts-tax" name="tax_rate" type="number" inputmode="decimal" min="0" step="any"><span class="error-msg" aria-live="polite">Enter a rate from 0 to 100.</span></div>
@@ -501,7 +501,7 @@
             <button class="btn btn-primary" type="submit">Save tax and shipping</button>
           </form>
 
-          <form class="card" data-validate data-password-form novalidate>
+          <form class="card" data-validate data-api data-password-form novalidate>
             <div class="card-head"><h3>Change password</h3></div>
             <div class="form-grid">
               <div class="field wide"><label for="pw-cur">Current password</label>
@@ -518,7 +518,6 @@
                   <span class="error-msg" aria-live="polite">Confirm the new password.</span></div></div>
             </div>
             <button class="btn btn-primary" type="submit">Update password</button>
-            <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: the password is not changed.</p>
           </form>
 
           <div class="card">
@@ -610,4 +609,5 @@
 </div></div>
 
 <script src="../assets/js/admin.js"></script>
+<script src="../assets/js/admin-settings.js"></script>
 </body></html>

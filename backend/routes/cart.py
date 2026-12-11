@@ -4,9 +4,10 @@
   PATCH  /api/cart/{product_id}       { quantity?, saved? }      change quantity, or move to / from "saved for later"
   DELETE /api/cart/{product_id}       remove it
 Every call answers with the whole cart, so the page can redraw from one reply:
-  { items: [{ product_id, name, price, image, quantity, stock, status, saved }], count, subtotal }
+  { items: [{ product_id, name, price, image, quantity, stock, status, saved }], count, subtotal, shipping, tax, total }
 status is "in" (can be bought), "out" (no stock) or "unavailable" (the product was set to inactive).
-count and subtotal only include items that are in the cart (not saved) and can be bought.
+count and the totals only include items that are in the cart (not saved) and can be bought.
+subtotal, shipping, tax and total come from calc_totals() (store settings), all worked out on the server.
 Prices are always read from the products table, never from the browser."""
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -15,6 +16,7 @@ from sqlalchemy.orm import Session, joinedload
 from ..database import get_db
 from ..models import CartItem, Product, User
 from ..security import require_roles
+from ..totals import calc_totals
 
 router = APIRouter(prefix="/api/cart", tags=["customer cart"])
 customer_only = require_roles("customer")
@@ -54,7 +56,7 @@ def cart_out(db: Session, user: User) -> dict:
                       "quantity": r.quantity, "stock": max(p.stock, 0), "status": status, "saved": r.saved})
     if changed:
         db.commit()
-    return {"items": items, "count": count, "subtotal": round(subtotal, 2)}
+    return {"items": items, "count": count, **calc_totals(subtotal)}
 
 
 def find_row(db: Session, user: User, product_id: int) -> CartItem:

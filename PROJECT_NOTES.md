@@ -54,18 +54,21 @@ smartstore/
   admin/                        login.html, panel.html (all admin views, switched by #hash)
   assets/css/style.css          customer styles      assets/css/admin.css   admin styles
   assets/js/script.js           customer scripts     assets/js/admin.js     admin scripts
+  assets/js/admin-settings.js   admin settings: profile, tax, password (loads and saves the forms)
   backend/
     main.py                     app, routers, error format, which folders are public
     config.py  database.py      settings from .env, database connection, init_db()
     models.py                   tables
     security.py                 bcrypt passwords, JWT tokens, current_user, require_roles
     uploads.py                  product image checks and storage
+    totals.py                   calc_totals(subtotal): shipping, tax and total from the store settings
     create_admin.py             makes the first admin from the terminal
     routes/auth.py              /api/auth (customer), /api/admin/auth
     routes/categories.py        /api/admin/categories
     routes/products.py          /api/admin/products (multipart, images)
     routes/shop.py              public /api/categories, /api/products
     routes/cart.py              /api/cart (customer)
+    routes/settings.py          /api/admin/settings (profile, tax, password)
   README.md                     full backend guide, endpoints and data shapes
 ```
 Customer session is stored in localStorage key `vc_session`, admin session in `vc_admin_session`.
@@ -80,8 +83,8 @@ New tables are created automatically on server start (`Base.metadata.create_all`
 | B1 | Public shop API, home and shop pages | ✅ Done |
 | B2 | Cart (table, API, cart page, drawer, badge) | ✅ Done |
 | R1 | Remove coupons, wishlist, banners, staff | ✅ Done |
-| B3 | Store settings, tax and shipping, real cart totals | ⬜ Next |
-| B4 | Checkout and orders | ⬜ |
+| B3 | Store settings, tax and shipping, real cart totals | ✅ Done |
+| B4 | Checkout and orders | ⬜ Next |
 | B5 | Customer orders (list, detail, cancel) | ⬜ |
 | B6 | Admin orders (list, detail, status) | ⬜ |
 | B7 | Admin dashboard, inventory, customers | ⬜ |
@@ -90,7 +93,7 @@ New tables are created automatically on server start (`Base.metadata.create_all`
 | B10 | Move to MySQL | ⬜ |
 
 ## Next step
-**B3.** Copy its prompt from the list below.
+**B4.** Copy its prompt from the list below.
 
 ## Step prompts
 

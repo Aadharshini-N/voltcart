@@ -36,3 +36,8 @@ def init_db():
                 raise RuntimeError("The old products table has rows. Back up backend/voltcart.db and remove the table first.")
         models.Product.__table__.drop(engine)
     Base.metadata.create_all(engine)
+    # The store settings are always one row (id 1), so the settings page and the cart always find it
+    with SessionLocal() as db:
+        if not db.get(models.StoreSettings, 1):
+            db.add(models.StoreSettings(id=1))
+            db.commit()

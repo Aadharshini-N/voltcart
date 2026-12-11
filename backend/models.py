@@ -1,4 +1,4 @@
-"""Database tables: users, categories, products and cart items. Field names match the data shapes in the frontend scripts."""
+"""Database tables: users, categories, products, cart items and store settings. Field names match the data shapes in the frontend scripts."""
 from datetime import datetime, timezone
 from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text, DateTime, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -57,3 +57,21 @@ class CartItem(Base):
     saved: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     product: Mapped[Product] = relationship()
+
+
+class StoreSettings(Base):
+    """The store's own details, tax and shipping. Exactly one row, with id 1 (created by init_db).
+    Empty values are allowed. An empty tax, fee or free-shipping box is NULL and counts as 0 (no free-shipping limit)."""
+    __tablename__ = "store_settings"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), default="")
+    email: Mapped[str] = mapped_column(String(254), default="")
+    phone: Mapped[str] = mapped_column(String(20), default="")
+    address: Mapped[str] = mapped_column(String(300), default="")
+    city: Mapped[str] = mapped_column(String(80), default="")
+    state: Mapped[str] = mapped_column(String(80), default="")
+    pincode: Mapped[str] = mapped_column(String(6), default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    tax_rate: Mapped[float | None] = mapped_column(Float, nullable=True)           # percent, 0 to 100
+    shipping_fee: Mapped[float | None] = mapped_column(Float, nullable=True)       # 0 or more
+    free_shipping_min: Mapped[float | None] = mapped_column(Float, nullable=True)  # shipping is free at or above this subtotal
