@@ -169,6 +169,17 @@ function submitAuth(form) {
     .then(function () { if (btn) btn.disabled = false; });
 }
 
+/* deleteAccount(form): the Profile page's delete form. Sends the password to DELETE /api/account.
+   On success the saved session is cleared and the person goes to the sign-in page. A wrong password shows a toast. */
+function deleteAccount(form) {
+  var btn = form.querySelector('[type=submit]');
+  if (btn) btn.disabled = true;
+  apiFetch(API.account, { method: 'DELETE', body: { password: form.elements.password.value } })
+    .then(function () { Session.clear(); window.location.href = AUTH.loginUrl; })
+    .catch(function () {})                                       // apiFetch already showed the error toast
+    .then(function () { if (btn) btn.disabled = false; });
+}
+
 /* --- Templates: fromTemplate("tpl-product-row") returns a fresh copy of the first element in that <template>.
    Fill its [data-...] cells and data-product-id / data-status, then append it to the list. --- */
 function fromTemplate(id) {
@@ -293,6 +304,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!ok) { var f = form.querySelector('.invalid'); if (f) f.focus(); return; }
       // Login, register and forgot-password forms go to the backend (see submitAuth near the top of this file)
       if (form.dataset.auth) { submitAuth(form); return; }
+      if (form.dataset.deleteAccount) { deleteAccount(form); return; }   // Profile page: delete my account
       if (form.dataset.next) window.location.href = form.dataset.next;
       else if (form.dataset.success) {
         var box = form.querySelector('.form-success');
@@ -663,6 +675,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   // The profile page no longer has a password form, so only run when the meter is on the page
   if (pw && meter && meterLabel) pw.addEventListener('input', function () { var n = strength(pw.value); meter.dataset.level = n; meterLabel.textContent = LABELS[n]; });
+})();
+
+/* ===== Profile page: show the details given at registration (read only) ===== */
+(function () {
+  var box = document.querySelector('[data-account-details]'); if (!box || !Session.token()) return;
+  apiFetch(API.account).then(function (a) {
+    box.querySelectorAll('[data-account-field]').forEach(function (inp) { inp.value = a[inp.dataset.accountField] || ''; });
+  }).catch(function () {});                                      // apiFetch already showed the error toast
 })();
 
 /* ===== Customer gaps (step 3): jump-to-field links and the not-signed-in state ===== */

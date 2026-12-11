@@ -52,16 +52,15 @@
   <section data-view="profile">
     <h1 class="page-title">Profile</h1>
     <div class="stack">
-      <form class="card" data-validate data-success="Prototype: changes are not saved. This will work once a backend is added.">
+      <!-- Details come from registration and are only shown here (no editing). script.js fills them from GET /api/account -->
+      <div class="card" data-account-details>
         <h2 class="sub-head">Your details</h2>
         <div class="form-grid">
-          <div class="field"><label for="pf-name">Full name</label><input class="input" id="pf-name" name="name" autocomplete="name" required><span class="error-msg">Enter your full name.</span></div>
-          <div class="field"><label for="pf-email">Email</label><input class="input" id="pf-email" name="email" type="email" autocomplete="email" required><span class="error-msg">Enter a valid email address.</span></div>
-          <div class="field"><label for="pf-phone">Phone</label><input class="input" id="pf-phone" name="phone" type="tel" autocomplete="tel" required><span class="error-msg">Enter a valid phone number (7 to 15 digits).</span></div>
+          <div class="field"><label for="pf-name">Full name</label><input class="input" id="pf-name" data-account-field="name" readonly></div>
+          <div class="field"><label for="pf-email">Email</label><input class="input" id="pf-email" data-account-field="email" readonly></div>
+          <div class="field"><label for="pf-phone">Phone</label><input class="input" id="pf-phone" data-account-field="phone" readonly></div>
         </div>
-        <button class="btn btn-primary" type="submit">Save changes</button>
-        <div class="form-success" role="status"></div>
-      </form>
+      </div>
 
       <div class="card danger-zone">
         <h2 class="sub-head">Delete account</h2>
@@ -200,7 +199,7 @@
 
 <div class="modal" id="modal-delete" hidden><div class="modal-box" aria-labelledby="del-title">
   <h3 id="del-title">Delete your account?</h3><p class="muted">This removes your profile and addresses and cannot be undone. Enter your password to confirm.</p>
-  <form data-validate data-success="Prototype: your account is not deleted. This will work once a backend is added.">
+  <form data-validate data-delete-account>
     <div class="field"><label for="del-password">Password</label><input class="input" id="del-password" name="password" type="password" autocomplete="current-password" required><span class="error-msg">Enter your password.</span></div>
     <div class="form-success" role="status"></div>
     <div class="modal-actions"><button class="btn btn-light" type="button" data-close-modal>Keep my account</button><button class="btn btn-danger" type="submit">Delete account</button></div>
