@@ -661,7 +661,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var s = (v.length >= 8 ? 1 : 0) + (v.length >= 12 ? 1 : 0) + (/[a-z]/.test(v) && /[A-Z]/.test(v) && /\d/.test(v) ? 1 : 0) + (/[^A-Za-z0-9]/.test(v) ? 1 : 0);
     return Math.max(1, Math.min(4, s));
   }
-  pw.addEventListener('input', function () { var n = strength(pw.value); meter.dataset.level = n; meterLabel.textContent = LABELS[n]; });
+  // The profile page no longer has a password form, so only run when the meter is on the page
+  if (pw && meter && meterLabel) pw.addEventListener('input', function () { var n = strength(pw.value); meter.dataset.level = n; meterLabel.textContent = LABELS[n]; });
 })();
 
 /* ===== Customer gaps (step 3): jump-to-field links and the not-signed-in state ===== */

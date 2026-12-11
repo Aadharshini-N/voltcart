@@ -81,8 +81,7 @@ New tables are created automatically on server start (`Base.metadata.create_all`
 ## Starting a new chat
 Send this as the first message:
 ```
-My project is at github.com/Aadharshini-N/voltcart. Read PROJECT_NOTES.md first and follow its rules. Then do the next step.
-```
+My project is at github.com/Aadharshini-N/voltcart. Read PROJECT_NOTES.md first and follow its rules. 
 If the chat cannot open GitHub: on the repo page click **Code → Download ZIP** and upload that one file instead.
 
 ## After each step

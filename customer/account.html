@@ -63,29 +63,6 @@
         <div class="form-success" role="status"></div>
       </form>
 
-      <form class="card" data-validate data-success="Prototype: your password is not changed. This will work once a backend is added.">
-        <h2 class="sub-head">Change password</h2>
-        <div class="form-grid">
-          <div class="field wide"><label for="pw-current">Current password</label>
-            <div class="pw-wrap"><input class="input" id="pw-current" name="current_password" type="password" autocomplete="current-password" required>
-              <button type="button" class="pw-toggle" data-toggle-pw aria-label="Show password"><i class="bi bi-eye"></i></button>
-              <span class="error-msg">Enter your current password.</span></div></div>
-          <div class="field"><label for="pw-new">New password</label>
-            <div class="pw-wrap"><input class="input" id="pw-new" name="password" type="password" data-min="8" autocomplete="new-password" aria-describedby="pw-strength" required>
-              <button type="button" class="pw-toggle" data-toggle-pw aria-label="Show password"><i class="bi bi-eye"></i></button>
-              <span class="error-msg">Use at least 8 characters.</span></div>
-            <!-- Strength meter: script.js sets data-level (0 to 4) and the label text -->
-            <div class="meter" data-meter data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-            <p class="meter-label" id="pw-strength">Password strength: <strong data-meter-label>-</strong></p></div>
-          <div class="field"><label for="pw-confirm">Confirm new password</label>
-            <div class="pw-wrap"><input class="input" id="pw-confirm" name="confirm_password" type="password" autocomplete="new-password" required>
-              <button type="button" class="pw-toggle" data-toggle-pw aria-label="Show password"><i class="bi bi-eye"></i></button>
-              <span class="error-msg">Passwords do not match.</span></div></div>
-        </div>
-        <button class="btn btn-primary" type="submit">Update password</button>
-        <div class="form-success" role="status"></div>
-      </form>
-
       <div class="card danger-zone">
         <h2 class="sub-head">Delete account</h2>
         <p class="muted">Deleting your account removes your profile and addresses. This cannot be undone.</p>
