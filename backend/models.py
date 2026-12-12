@@ -1,4 +1,4 @@
-"""Database tables: users, categories, products, cart items, addresses, orders, cancel/return requests and store settings. Field names match the data shapes in the frontend scripts."""
+"""Database tables: users, categories, products, cart items, addresses, orders, cancel/return requests, store settings and the activity log. Field names match the data shapes in the frontend scripts."""
 from datetime import datetime, timezone
 from sqlalchemy import JSON, Boolean, Double, Float, ForeignKey, Integer, String, Text, DateTime, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -139,3 +139,15 @@ class OrderRequest(Base):
     reason: Mapped[str] = mapped_column(String(40))
     comment: Mapped[str] = mapped_column(String(500), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Activity(Base):
+    """One thing an admin did. user_name is a copy, so the log still reads well if the account is removed."""
+    __tablename__ = "activity_log"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    user_name: Mapped[str] = mapped_column(String(120))
+    action: Mapped[str] = mapped_column(String(10), index=True)            # login, create, update, delete, status
+    target: Mapped[str] = mapped_column(String(200))
+    details: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)

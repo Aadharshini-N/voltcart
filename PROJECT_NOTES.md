@@ -57,6 +57,7 @@ smartstore/
   assets/js/admin-settings.js   admin settings: profile, tax, password (loads and saves the forms)
   assets/js/admin-orders.js     admin orders: list and filters, detail, next status, cancel, print (loads and saves)
   assets/js/admin-store.js      admin dashboard, inventory and customers (loads and saves)
+  assets/js/admin-reports.js    admin reports (with CSV export) and activity log
   assets/js/addresses.js        account Addresses tab
   assets/js/checkout.js         checkout and order confirmation
   assets/js/orders.js           account Orders tab and order detail
@@ -67,6 +68,7 @@ smartstore/
     security.py                 bcrypt passwords, JWT tokens, current_user, require_roles
     uploads.py                  product image checks and storage
     totals.py                   calc_totals(subtotal): shipping, tax and total from the store settings
+    activity.py                 record(): adds a line to the admin activity log (call it before commit)
     create_admin.py             makes the first admin from the terminal
     routes/auth.py              /api/auth (customer), /api/admin/auth
     routes/categories.py        /api/admin/categories
@@ -82,6 +84,8 @@ smartstore/
     routes/dashboard.py         /api/admin/dashboard (admin): totals, 30-day sales, low stock, recent orders
     routes/inventory.py         /api/admin/inventory (admin): stock list with search and level filter, set stock
     routes/customers.py         /api/admin/customers (admin): list, search, detail, block and unblock
+    routes/reports.py           /api/admin/reports (admin): figures for a date range, CSV export
+    routes/activity.py          /api/admin/activity (admin): the log with search, action and date filters
   README.md                     full backend guide, endpoints and data shapes
 ```
 Customer session is stored in localStorage key `vc_session`, admin session in `vc_admin_session`.
@@ -99,9 +103,10 @@ New tables are created automatically on server start (`Base.metadata.create_all`
 | 2 | Customer orders: list, detail, tracker, invoice, cancel, return request | Done |
 | 3 | Admin orders: list with status, order ID and date filters, detail, print, forward-only status, cancel before shipped (stock restored once), customer cancel reason and return request | Done |
 | 4 | Admin dashboard (revenue without cancelled orders, counts, 30-day sales chart, low stock, recent orders), inventory (search, low and out filters, update stock), customers (search, detail drawer, block and unblock) | Done |
+| 5 | Reports (date ranges, summary, sales chart, top products, Export CSV), activity log (admin login, create, update, delete, status changes; search, action and date filters) | Done |
 
 ## Next step
-Step 5.
+Step 6.
 
 ## Note for step 7 (MySQL)
 `products.price` and the `store_settings` money columns use `Float`, which is single precision on MySQL. Change them to `Double` (the order tables already use it).

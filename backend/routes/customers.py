@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
+from ..activity import record
 from ..database import get_db
 from ..models import Address, Order, User
 from ..security import require_roles
@@ -73,11 +74,15 @@ def get_customer(customer_id: int, db: Session = Depends(get_db)):
 
 
 @router.patch("/{customer_id}/status")
-def change_status(customer_id: int, body: StatusChange, db: Session = Depends(get_db)):
+def change_status(customer_id: int, body: StatusChange, admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
+    before = load_customer(db, customer_id)
+    old = before.status
     # The role check is part of the update itself, so an admin account can never be blocked from here
     changed = db.execute(update(User).where(User.id == customer_id, User.role == "customer").values(status=body.status))
     if changed.rowcount != 1:
         raise HTTPException(404, "This customer was not found.")
+    if old != body.status:                                   # saving the same status again is not a change
+        record(db, admin, "status", "Customer: " + before.email, "%s to %s" % (old, body.status))
     db.commit()
     db.expire_all()
     return detail(db, load_customer(db, customer_id))

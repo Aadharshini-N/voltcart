@@ -536,59 +536,13 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addFormRules = addRules;   // shared with the step 2 views below
 })();
 
-/* ===== Step 2: reports, activity, settings ===== */
+/* ===== Step 2: settings form rules ===== */
 (function () {
   if (!document.getElementById('report-range')) return;   // these views only exist on panel.html
 
   function $(s, r) { return (r || document).querySelector(s); }
   function all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
-  function msg(input, text) {   // swap the error text next to a field (the default text is kept in data-def)
-    var span = input.parentNode.querySelector('.error-msg'); if (!span) return;
-    if (!span.dataset.def) span.dataset.def = span.textContent;
-    span.textContent = text || span.dataset.def;
-  }
-
-  /* --- Reports: the preset fills both dates. Apply only checks them; there is no data to load yet.
-         With a backend: read start_date and end_date here and call API.reports. --- */
-  var rf = $('#report-range'), from = rf.elements.start_date, to = rf.elements.end_date;
-  function iso(d) { var m = d.getMonth() + 1, n = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (n < 10 ? '0' : '') + n; }
-  rf.elements.preset.addEventListener('change', function () {
-    var days = +this.value; if (!days) return;
-    var end = new Date(), start = new Date(); start.setDate(end.getDate() - days);
-    from.value = iso(start); to.value = iso(end);
-    from.classList.remove('invalid'); to.classList.remove('invalid');
-  });
-  [from, to].forEach(function (i) { i.addEventListener('change', function () { rf.elements.preset.value = ''; i.classList.remove('invalid'); }); });
-  rf.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var bad = null;
-    [from, to].forEach(function (i) {
-      var b = !i.value; msg(i, '');
-      if (!b && i === to && from.value && to.value < from.value) { b = true; msg(i, 'The end date must be on or after the start date.'); }
-      i.classList.toggle('invalid', b); if (b && !bad) bad = i;
-    });
-    if (bad) { bad.focus(); return; }
-    toast('Prototype: there is no report data to load yet.');
-  });
-
-  /* --- Activity log filter. No rows exist yet, so any filter shows "No results".
-         With a backend: read q, action, start_date, end_date here and call API.activity. --- */
-  var af = $('#activity-filter'), abody = $('[data-activity-list]'), aEmpty = $('[data-activity-empty]'), aNone = $('[data-activity-none]');
-  function syncActivity() {
-    var q = af.elements.q.value.trim().toLowerCase(), act = af.elements.action.value, a = af.elements.start_date.value, b = af.elements.end_date.value, shown = 0;
-    all('tr', abody).forEach(function (r) {
-      var d = r.dataset.date || '';
-      var ok = (!q || r.textContent.toLowerCase().indexOf(q) > -1) && (!act || r.dataset.action === act) && (!a || d >= a) && (!b || d <= b);
-      r.classList.toggle('hidden', !ok); if (ok) shown++;
-    });
-    var has = abody.rows.length > 0, filtered = !!(q || act || a || b);
-    aNone.classList.toggle('hidden', !(filtered && !shown));
-    aEmpty.classList.toggle('hidden', has || filtered);
-  }
-  af.addEventListener('submit', function (e) { e.preventDefault(); syncActivity(); });
-  af.elements.action.addEventListener('change', syncActivity);
-  document.addEventListener('click', function (e) { if (e.target.closest('[data-clear-activity-filters]')) { af.reset(); syncActivity(); } });
-  syncActivity();
+  /* --- Reports and the activity log are handled by assets/js/admin-reports.js --- */
 
   /* --- Settings: extra checks (admin.js already checks required fields; these only check filled fields) --- */
   var rules = window.addFormRules;

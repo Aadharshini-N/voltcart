@@ -23,7 +23,7 @@ Open the site through this address, not by double-clicking the HTML files: the p
 On the first start the server creates `backend/.env` (with a random `SECRET_KEY`) and the database file `backend/voltcart.db`. Both stay on your computer. Never share or upload them. The database starts empty.
 
 ### What the backend does so far
-- **Tables:** `users`, `categories`, `products`, `cart_items`, `addresses`, `orders`, `order_items`, `order_requests` and `store_settings` (one row). Everything starts empty.
+- **Tables:** `users`, `categories`, `products`, `cart_items`, `addresses`, `orders`, `order_items`, `order_requests`, `activity_log` and `store_settings` (one row). Everything starts empty.
 - **Login:** customer register, login, forgot password (no email is sent yet, so no reset link arrives), logout, me. Admin login, logout, me. Passwords use bcrypt, tokens are JWT (7 days, `TOKEN_MINUTES` in `.env`). Wrong logins get one message, and 8 tries a minute per email and address are allowed.
 - **Categories (admin only):** list, add, edit, delete, reorder. Names must be unique. A category that still has products cannot be deleted.
 - **Products (admin only):** list with search, category and status filters, get, add, edit, delete, bulk delete. The list returns the newest 200 matches with a `total`.
@@ -42,7 +42,9 @@ On the first start the server creates `backend/.env` (with a random `SECRET_KEY`
   - *Dashboard:* revenue adds up the totals of orders that are not cancelled. The Orders count is every order placed (cancelled ones included), Customers is every customer account (blocked ones included) and Products is every product. The sales chart shows the last 30 days (cancelled orders left out, days with no sales shown as zero, dates by the store computer's clock). Low stock lists up to 10 active products, lowest first. Recent orders shows the 5 newest.
   - *Inventory:* a product is **low** at 5 or fewer left (`LOW_STOCK` in `backend/routes/inventory.py`) and **out** at 0. Setting stock takes a whole number from 0 to 1,000,000.
   - *Customers:* only customer accounts are listed (never admins). Search matches name, email or phone. Blocking sets the account to `blocked`: sign in is refused (403) and every request made with an old token is refused (401), so a blocked customer cannot order. Unblocking restores both. An admin account cannot be blocked from here.
-- **Not connected yet:** the admin Reports and Activity. They show empty states until built. (Settings is connected, see step B3.)
+- **Reports and activity log (step 5):** `/api/admin/reports` and `/api/admin/activity` (admin only), with `assets/js/admin-reports.js`.
+  - *Reports:* for a date range of up to one year. Revenue and top products leave out cancelled orders, the Orders count includes them, and average order value is revenue divided by the orders not cancelled. Export CSV downloads the range on screen.
+  - *Activity:* table `activity_log`. Records admin logins, creates, updates, deletes and status changes from this step on, never passwords. Search by user or target, filter by action and date, newest 200 with a `total`.
 
 Your `uploads` folder and `backend/voltcart.db` hold your real data. Back them up together and do not share them. If you ran the first backend version, its empty `products` table is replaced automatically on the next start.
 
@@ -135,8 +137,8 @@ The saved cart and the signed-in preview (`setSignedIn`) are demo behaviour in t
 | orders | `/api/admin/orders` | GET (?status &q &start_date &end_date) returns `{ items, total }`, GET /:id, PATCH /:id/status `{ status }` (next step only), POST /:id/cancel |
 | customers | `/api/admin/customers` | GET (?q &status) returns `{ items, total }`, GET /:id (adds `addresses`), PATCH /:id/status `{ status: "active" \| "blocked" }` |
 | inventory | `/api/admin/inventory` | GET (?q &level `low` \| `out` \| `ok`) returns `{ items, total }`, PATCH /:productId `{ stock }` |
-| reports | `/api/admin/reports` | GET (?start_date &end_date), GET /export |
-| activity | `/api/admin/activity` | GET (?q &action &start_date &end_date) |
+| reports | `/api/admin/reports` | GET (?start_date &end_date) returns `{ revenue, orders, new_customers, average_order_value, sales, top_products }`, GET /export (CSV, same range) |
+| activity | `/api/admin/activity` | GET (?q &action &start_date &end_date) returns `{ items, total }` |
 | settings | `/api/admin/settings` | GET, PATCH /profile, PATCH /tax, POST /password |
 
 ### Customer (`script.js`)
@@ -167,7 +169,7 @@ Dates are `YYYY-MM-DD` (times are ISO 8601). Money is a number. The same shapes 
 
 **Customer**: `{ id, name, email, phone, joined, orders, status: "active"|"blocked", addresses: [...] }`.
 
-**Activity row**: `{ id, time, user, action: "login"|"create"|"update"|"delete"|"status", target, details }`.
+**Activity row**: `{ id, time, date, user, action: "login"|"create"|"update"|"delete"|"status", target, details }`.
 
 **Dashboard**: `{ revenue, orders, customers, products, sales: [{ date, total }], low_stock: [...], recent_orders: [...] }`.
 

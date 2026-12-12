@@ -31,19 +31,21 @@
   var chartEmpty = chartBox.innerHTML;                      // the "No data yet" message from panel.html
   var dashLatest = 0;
 
-  // A bar chart drawn as inline SVG: one bar per day, with the date and amount as a tooltip
-  function drawChart(sales) {
+  // A bar chart drawn as inline SVG: one bar per day, with the date and amount as a tooltip.
+  // Also used by admin-reports.js. period is words for screen readers, for example "the last 30 days".
+  window.drawSalesChart = drawChart;
+  function drawChart(chartBox, chartEmpty, sales, period) {
     var max = 0;
     sales.forEach(function (d) { if (d.total > max) max = d.total; });
     if (!sales.length || max === 0) {                        // no sales in the period: keep the empty message
       chartBox.classList.remove('has-chart');
       chartBox.innerHTML = chartEmpty;
-      chartBox.setAttribute('aria-label', 'Sales over time: no sales in the last 30 days');
+      chartBox.setAttribute('aria-label', 'Sales over time: no sales in ' + period);
       return;
     }
-    var W = 600, H = 220, left = 8, bottom = 24, top = 8, gap = 3;
-    var slot = (W - left) / sales.length, barW = Math.max(slot - gap, 2), plotH = H - bottom - top;
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Sales for the last ' + sales.length + ' days">';
+    var W = 600, H = 220, left = 8, bottom = 24, top = 8;
+    var slot = (W - left) / sales.length, barW = Math.max(slot - Math.min(3, slot * 0.3), 1), plotH = H - bottom - top;
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Sales for ' + period + '">';
     sales.forEach(function (d, i) {
       var h = d.total > 0 ? Math.max(Math.round(d.total / max * plotH), 2) : 0;
       var x = left + i * slot, y = top + plotH - h;
@@ -60,7 +62,7 @@
     svg += '</svg>';
     chartBox.classList.add('has-chart');
     chartBox.innerHTML = svg;
-    chartBox.setAttribute('aria-label', 'Sales over the last ' + sales.length + ' days. Highest day ' + price(max) + '.');
+    chartBox.setAttribute('aria-label', 'Sales over ' + period + '. Highest day ' + price(max) + '.');
   }
 
   function recentRow(o) {
@@ -93,7 +95,7 @@
       $('[data-stat="orders"]').textContent = d.orders;
       $('[data-stat="customers"]').textContent = d.customers;
       $('[data-stat="products"]').textContent = d.products;
-      drawChart(d.sales);
+      drawChart(chartBox, chartEmpty, d.sales, 'the last 30 days');
       lowList.innerHTML = ''; d.low_stock.forEach(function (p) { lowList.appendChild(lowItem(p)); });
       setState(lowList, 'ready');
       recentBody.innerHTML = ''; d.recent_orders.forEach(function (o) { recentBody.appendChild(recentRow(o)); });

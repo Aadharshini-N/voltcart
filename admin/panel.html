@@ -422,9 +422,9 @@
       <!-- ===================== REPORTS ===================== -->
       <section data-view="reports" data-title="Reports" class="hidden">
         <div class="page-head"><h2>Reports</h2>
-          <button class="btn" type="button" data-toast="Prototype: there is no data to export yet."><i class="bi bi-download"></i> Export CSV</button></div>
+          <button class="btn" type="button" data-export><i class="bi bi-download"></i> Export CSV</button></div>
 
-        <!-- Date range. The preset fills both dates; the form only checks them (prototype). -->
+        <!-- Date range. The preset fills both dates; admin-reports.js asks the server for that range. -->
         <form class="card" id="report-range" novalidate>
           <div class="form-grid">
             <div class="field"><label for="rp-preset">Range</label>
@@ -441,18 +441,20 @@
 
         <h3 class="list-title">Summary</h3>
         <div class="grid">
-          <div class="card stat"><div class="label">Revenue</div><div class="value">-</div></div>
-          <div class="card stat"><div class="label">Orders</div><div class="value">-</div></div>
-          <div class="card stat"><div class="label">New customers</div><div class="value">-</div></div>
-          <div class="card stat"><div class="label">Average order value</div><div class="value">-</div></div>
+          <div class="card stat"><div class="label">Revenue</div><div class="value" data-report="revenue">-</div></div>
+          <div class="card stat"><div class="label">Orders</div><div class="value" data-report="orders">-</div></div>
+          <div class="card stat"><div class="label">New customers</div><div class="value" data-report="new_customers">-</div></div>
+          <div class="card stat"><div class="label">Average order value</div><div class="value" data-report="average_order_value">-</div></div>
         </div>
 
         <div class="two-col report-charts">
           <div class="card"><div class="card-head"><h3>Sales over time</h3></div>
-            <div class="chart-box" aria-label="Sales over time: no data yet"><div class="empty"><span class="ico"><i class="bi bi-graph-up"></i></span><h3>No data yet</h3><p>Sales will be charted here once orders come in.</p></div></div></div>
+            <div class="chart-box" data-report-chart aria-label="Sales over time: no data yet"><div class="empty"><span class="ico"><i class="bi bi-graph-up"></i></span><h3>No data yet</h3><p>Sales will be charted here once orders come in.</p></div></div></div>
           <div class="card"><div class="card-head"><h3>Top products</h3></div>
-            <div class="chart-box" aria-label="Top products: no data yet"><div class="empty"><span class="ico"><i class="bi bi-bar-chart"></i></span><h3>No data yet</h3><p>Best sellers will appear here.</p></div></div></div>
+            <ul class="plain-list hidden" data-top-list aria-label="Top products by units sold"></ul>
+            <div class="empty" data-top-empty><span class="ico"><i class="bi bi-bar-chart"></i></span><h3>No data yet</h3><p>Best sellers will appear here.</p></div></div>
         </div>
+        <template id="tpl-top-product-row"><li><span data-top-name></span><span class="status info" data-top-units></span></li></template>
       </section>
 
       <!-- ===================== ACTIVITY ===================== -->
@@ -624,4 +626,5 @@
 <script src="../assets/js/admin-settings.js"></script>
 <script src="../assets/js/admin-orders.js"></script>
 <script src="../assets/js/admin-store.js"></script>
+<script src="../assets/js/admin-reports.js"></script>
 </body></html>

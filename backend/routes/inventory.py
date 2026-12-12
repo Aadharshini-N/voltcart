@@ -7,8 +7,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, joinedload
+from ..activity import record
 from ..database import get_db
-from ..models import Product
+from ..models import Product, User
 from ..security import require_roles
 
 router = APIRouter(prefix="/api/admin/inventory", tags=["admin inventory"], dependencies=[Depends(require_roles("admin"))])
@@ -50,10 +51,13 @@ def list_inventory(q: str = "", level: str = "", limit: int = Query(200, ge=1, l
 
 
 @router.patch("/{product_id}")
-def update_stock(product_id: int, body: StockChange, db: Session = Depends(get_db)):
+def update_stock(product_id: int, body: StockChange, admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
+    before = db.get(Product, product_id)
+    note = "Stock %d to %d" % (before.stock, body.stock) if before else ""
     changed = db.execute(update(Product).where(Product.id == product_id).values(stock=body.stock))
     if changed.rowcount != 1:
         raise HTTPException(404, "This product was not found. It may have been deleted.")
+    record(db, admin, "update", "Product: " + before.name, note)
     db.commit()
     p = db.scalar(select(Product).options(joinedload(Product.category_ref)).where(Product.id == product_id))
     return row(p)

@@ -9,8 +9,9 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from pydantic import BaseModel
 from sqlalchemy import or_, select, func
 from sqlalchemy.orm import Session, joinedload
+from ..activity import record
 from ..database import get_db
-from ..models import Category, Product
+from ..models import Category, Product, User
 from ..security import require_roles
 from ..uploads import MAX_IMAGES, delete_image, save_image
 
@@ -131,10 +132,11 @@ def list_products(q: str = "", category: int | None = None, status: str = "", li
 
 
 @router.post("/bulk-delete")
-def bulk_delete(body: BulkIds, db: Session = Depends(get_db)):
+def bulk_delete(body: BulkIds, admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
     products = db.scalars(select(Product).where(Product.id.in_(body.ids))).all()
     urls = [u for p in products for u in (p.images or [])]
     for p in products:
+        record(db, admin, "delete", "Product: " + p.name, "Bulk delete")
         db.delete(p)
     db.commit()
     for u in urls:
@@ -148,11 +150,12 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("", status_code=201)
-def create(f: ProductForm = Depends(), db: Session = Depends(get_db)):
+def create(f: ProductForm = Depends(), admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
     p = Product(name=f.name, category_id=f.category, price=f.price)
     _, saved = apply_form(db, p, f)
     try:
         db.add(p)
+        record(db, admin, "create", "Product: " + p.name)
         db.commit()
     except Exception:
         db.rollback()
@@ -163,9 +166,18 @@ def create(f: ProductForm = Depends(), db: Session = Depends(get_db)):
 
 
 @router.patch("/{product_id}")
-def edit(product_id: int, f: ProductForm = Depends(), db: Session = Depends(get_db)):
+def edit(product_id: int, f: ProductForm = Depends(), admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
     p = load(db, product_id)
+    old_price, old_stock, old_status = p.price, p.stock, p.status
     removed, saved = apply_form(db, p, f)
+    changes = []
+    if p.price != old_price:
+        changes.append("Price %.2f to %.2f" % (old_price, p.price))
+    if p.stock != old_stock:
+        changes.append("Stock %d to %d" % (old_stock, p.stock))
+    record(db, admin, "update", "Product: " + p.name, ", ".join(changes))
+    if p.status != old_status:
+        record(db, admin, "status", "Product: " + p.name, "%s to %s" % (old_status, p.status))
     try:
         db.commit()
     except Exception:
@@ -179,9 +191,10 @@ def edit(product_id: int, f: ProductForm = Depends(), db: Session = Depends(get_
 
 
 @router.delete("/{product_id}")
-def delete(product_id: int, db: Session = Depends(get_db)):
+def delete(product_id: int, admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
     p = load(db, product_id)
     urls = list(p.images or [])
+    record(db, admin, "delete", "Product: " + p.name)
     db.delete(p)
     db.commit()
     for u in urls:

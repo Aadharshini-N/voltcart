@@ -8,6 +8,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy.orm import Session
+from ..activity import record
 from ..database import get_db
 from ..models import StoreSettings, User
 from ..security import check_password, hash_password, require_roles
@@ -88,21 +89,24 @@ def get_settings(db: Session = Depends(get_db)):
 
 
 @router.patch("/profile")
-def save_profile(body: Profile, db: Session = Depends(get_db)):
+def save_profile(body: Profile, admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
     s = get_row(db)
     s.name, s.email, s.phone = body.name, body.email.lower(), body.phone
     s.address, s.city, s.state, s.pincode = body.address, body.city, body.state, body.pincode
     s.description = body.description
+    record(db, admin, "update", "Settings: store profile")
     db.commit()
     return out(s)
 
 
 @router.patch("/tax")
-def save_tax(body: Tax, db: Session = Depends(get_db)):
+def save_tax(body: Tax, admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
     s = get_row(db)
     s.tax_rate = body.tax_rate
     s.shipping_fee = None if body.shipping_fee is None else money(body.shipping_fee)
     s.free_shipping_min = None if body.free_shipping_min is None else money(body.free_shipping_min)
+    shown = ["not set" if v is None else "%g" % v for v in (s.tax_rate, s.shipping_fee, s.free_shipping_min)]
+    record(db, admin, "update", "Settings: tax and shipping", "Tax %s, shipping %s, free above %s" % tuple(shown))
     db.commit()
     return out(s)
 
@@ -112,5 +116,6 @@ def change_password(body: PasswordChange, user: User = Depends(require_roles("ad
     if not check_password(body.current_password, user.password_hash):
         raise HTTPException(400, "Your current password is not correct.")
     user.password_hash = hash_password(body.password)
+    record(db, user, "update", "Settings: password")
     db.commit()
     return {"message": "Password changed."}

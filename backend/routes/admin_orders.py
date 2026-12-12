@@ -13,8 +13,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
+from ..activity import record
 from ..database import get_db
-from ..models import Order, OrderRequest, Product
+from ..models import Order, OrderRequest, Product, User
 from ..security import require_roles
 from .checkout import order_out
 from .orders import CAN_CANCEL
@@ -97,7 +98,7 @@ def get_order(order_id: int, db: Session = Depends(get_db)):
 
 
 @router.patch("/{order_id}/status")
-def change_status(order_id: int, body: StatusChange, db: Session = Depends(get_db)):
+def change_status(order_id: int, body: StatusChange, admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
     if body.status == "cancelled":
         raise HTTPException(400, "Use Cancel order to cancel an order.")
     if body.status not in STEPS:
@@ -114,18 +115,20 @@ def change_status(order_id: int, body: StatusChange, db: Session = Depends(get_d
     changed = db.execute(update(Order).where(Order.id == order.id, Order.status == order.status).values(status=body.status))
     if changed.rowcount != 1:
         raise HTTPException(409, "This order was just changed by someone else. Reload it and try again.")
+    record(db, admin, "status", "Order #%d" % order.id, "%s to %s" % (STEPS[now], body.status))
     db.commit()
     db.expire_all()
     return out(load_order(db, order_id))
 
 
 @router.post("/{order_id}/cancel")
-def cancel(order_id: int, db: Session = Depends(get_db)):
+def cancel(order_id: int, admin: User = Depends(require_roles("admin")), db: Session = Depends(get_db)):
     order = load_order(db, order_id)
     if order.status == "cancelled":
         raise HTTPException(409, "This order is already cancelled.")
     if order.status not in CAN_CANCEL:
         raise HTTPException(409, "An order that has been shipped cannot be cancelled.")
+    before = order.status
     # Check and change the status in one statement, so the stock can never be put back twice
     changed = db.execute(update(Order).where(Order.id == order.id, Order.status.in_(CAN_CANCEL)).values(status="cancelled"))
     if changed.rowcount != 1:
@@ -133,6 +136,7 @@ def cancel(order_id: int, db: Session = Depends(get_db)):
     for item in sorted(order.items, key=lambda i: i.product_id or 0):     # same order every time, so two cancels cannot deadlock
         if item.product_id:                                  # a deleted product has no stock to restore
             db.execute(update(Product).where(Product.id == item.product_id).values(stock=Product.stock + item.quantity))
+    record(db, admin, "status", "Order #%d" % order.id, "%s to cancelled" % before)
     db.commit()
     db.expire_all()
     return out(load_order(db, order_id))

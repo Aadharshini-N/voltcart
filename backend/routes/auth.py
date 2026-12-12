@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from ..activity import record
 from ..database import get_db
 from ..models import User
 from ..security import check_password, current_user, hash_password, make_token, user_out
@@ -105,7 +106,11 @@ def me(user: User = Depends(current_user)):
 # ---------------- Admin ----------------
 @admin.post("/login")
 def admin_login(body: Login, request: Request, db: Session = Depends(get_db)):
-    return sign_in(db, body, request, STAFF_ROLES)
+    result = sign_in(db, body, request, STAFF_ROLES)          # raises on a failed try, so only real logins are logged
+    user = db.get(User, result["user"]["id"])
+    record(db, user, "login", "Admin panel", user.email)
+    db.commit()
+    return result
 
 
 @admin.post("/logout")
