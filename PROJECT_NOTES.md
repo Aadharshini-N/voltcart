@@ -60,6 +60,8 @@ smartstore/
   assets/js/admin-reports.js    admin reports (with CSV export) and activity log
   assets/js/addresses.js        account Addresses tab
   assets/js/checkout.js         checkout and order confirmation
+  assets/js/reviews.js          product reviews
+  assets/js/shop-extras.js      recently viewed
   assets/js/orders.js           account Orders tab and order detail
   backend/
     main.py                     app, routers, error format, which folders are public
@@ -67,6 +69,7 @@ smartstore/
     models.py                   tables
     security.py                 bcrypt passwords, JWT tokens, current_user, require_roles
     uploads.py                  product image checks and storage
+    ratings.py                  average rating and review count per product
     totals.py                   calc_totals(subtotal): shipping, tax and total from the store settings
     activity.py                 record(): adds a line to the admin activity log (call it before commit)
     create_admin.py             makes the first admin from the terminal
@@ -74,6 +77,7 @@ smartstore/
     routes/categories.py        /api/admin/categories
     routes/products.py          /api/admin/products (multipart, images)
     routes/shop.py              public /api/categories, /api/products
+    routes/reviews.py           /api/products/{id}/reviews (read: anyone, write: customer)
     routes/cart.py              /api/cart (customer)
     routes/settings.py          /api/admin/settings (profile, tax, password)
     routes/account.py           /api/account (details, delete)
@@ -104,9 +108,10 @@ New tables are created automatically on server start (`Base.metadata.create_all`
 | 3 | Admin orders: list with status, order ID and date filters, detail, print, forward-only status, cancel before shipped (stock restored once), customer cancel reason and return request | Done |
 | 4 | Admin dashboard (revenue without cancelled orders, counts, 30-day sales chart, low stock, recent orders), inventory (search, low and out filters, update stock), customers (search, detail drawer, block and unblock) | Done |
 | 5 | Reports (date ranges, summary, sales chart, top products, Export CSV), activity log (admin login, create, update, delete, status changes; search, action and date filters) | Done |
+| 6 | Product reviews (signed-in customers, one per product, average rating), recently viewed now works, compare removed, dead controls and "prototype" text removed (forgot password left as is: it needs an email service) | Done |
 
 ## Next step
-Step 6.
+Step 7 (move to MySQL).
 
 ## Note for step 7 (MySQL)
 `products.price` and the `store_settings` money columns use `Float`, which is single precision on MySQL. Change them to `Double` (the order tables already use it).

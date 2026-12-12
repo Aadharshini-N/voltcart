@@ -1,4 +1,4 @@
-"""Database tables: users, categories, products, cart items, addresses, orders, cancel/return requests, store settings and the activity log. Field names match the data shapes in the frontend scripts."""
+"""Database tables: users, categories, products, cart items, addresses, orders, cancel/return requests, reviews, store settings and the activity log. Field names match the data shapes in the frontend scripts."""
 from datetime import datetime, timezone
 from sqlalchemy import JSON, Boolean, Double, Float, ForeignKey, Integer, String, Text, DateTime, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -57,6 +57,20 @@ class CartItem(Base):
     saved: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     product: Mapped[Product] = relationship()
+
+
+class Review(Base):
+    """A customer's rating and comment on a product. One per customer and product.
+    Removed with the product or the account."""
+    __tablename__ = "reviews"
+    __table_args__ = (UniqueConstraint("user_id", "product_id", name="uq_review_user_product"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), index=True)
+    rating: Mapped[int] = mapped_column(Integer)                           # 1 to 5
+    comment: Mapped[str] = mapped_column(String(1000))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    user: Mapped[User] = relationship()
 
 
 class StoreSettings(Base):

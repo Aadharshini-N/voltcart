@@ -9,6 +9,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 from ..database import get_db
 from ..models import Category, Product
+from ..ratings import ratings_for
 
 router = APIRouter(prefix="/api", tags=["shop"])
 PAGE_SIZE = 12
@@ -20,11 +21,12 @@ SORTS = {
 }
 
 
-def out(p: Product) -> dict:
+def out(p: Product, ratings: dict) -> dict:
     """Customer product shape. status is "in" or "out" (stock), not the admin active/inactive status."""
+    average, count = ratings.get(p.id, (None, 0))
     return {"id": p.id, "name": p.name, "description": p.description, "price": p.price, "stock": p.stock,
             "status": "in" if p.stock > 0 else "out", "category": p.category_id, "category_name": p.category_ref.name,
-            "images": p.images or [], "specs": p.specs or [], "rating": None}      # rating comes with reviews (step B9)
+            "images": p.images or [], "specs": p.specs or [], "rating": average, "review_count": count}
 
 
 @router.get("/categories")
@@ -62,7 +64,8 @@ def list_products(q: str = Query("", max_length=100), category: int | None = Non
     pages = max(1, math.ceil(total / PAGE_SIZE))
     page = min(page, pages)                        # a page past the end shows the last page
     items = db.scalars(stmt.order_by(*SORTS.get(sort, SORTS[""])).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE)).unique().all()
-    return {"items": [out(p) for p in items], "total": total, "page": page, "pages": pages}
+    found = ratings_for(db, [p.id for p in items])
+    return {"items": [out(p, found) for p in items], "total": total, "page": page, "pages": pages}
 
 
 @router.get("/products/{product_id}")
@@ -71,4 +74,4 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
                   .where(Product.id == product_id, Product.status == "active"))
     if not p:
         raise HTTPException(404, "This product is not available.")
-    return out(p)
+    return out(p, ratings_for(db, [p.id]))

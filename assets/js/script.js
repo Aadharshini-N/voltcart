@@ -60,7 +60,7 @@ const API = {
 const AUTH = {
   guard: true,                          // route guard is ON. Set to false only to preview pages without signing in
   storageKey: 'vc_session',
-  loginUrl: location.pathname.indexOf('/customer/') > -1 ? '../index.html#login' : 'index.html#login',               // where logout() and the guard send people
+  loginUrl: '/index.html#login',               // where logout() and the guard send people
   roles: { admin: ['admin'], customer: ['customer'] }   // roles allowed per data-require-role value
 };
 const Session = {
@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Cookie notice (layout only, no tracking). Dismissal is remembered.
   if (!store.get('vc_cookie_ok', false)) {
-    var c = el('<div class="cookie" role="region" aria-label="Cookie notice"><span>This prototype remembers your theme and recent searches on this device.</span><button class="btn btn-primary" type="button">Got it</button></div>');
+    var c = el('<div class="cookie" role="region" aria-label="Cookie notice"><span>VoltCart remembers your theme, recent searches and recently viewed products on this device.</span><button class="btn btn-primary" type="button">Got it</button></div>');
     c.querySelector('button').addEventListener('click', function () { store.set('vc_cookie_ok', true); c.hidden = true; });
     document.body.appendChild(c);
   }
@@ -438,7 +438,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 })();
 
-/* ===== Shop: layout toggle, filters, chips, quantity, share, compare ===== */
+/* ===== Shop: layout toggle, filters, chips, quantity, share ===== */
 (function () {
   var grid = document.getElementById('product-grid');
   if (!grid) return;
@@ -489,7 +489,7 @@ document.addEventListener('DOMContentLoaded', function () {
   form.addEventListener('submit', function (e) { e.preventDefault(); showChips(); filters(false); });
   form.addEventListener('reset', function () { setTimeout(showChips, 0); });
 
-  // Quantity selector, copy link, compare (max 3)
+  // Quantity selector, copy link
   document.addEventListener('click', function (e) {
     var q = e.target.closest('[data-qty]');
     if (q) {
@@ -502,13 +502,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { toast('Link copied', 'success'); });
       else toast('Copy the link from the address bar.');
     }
-  });
-  document.addEventListener('change', function (e) {
-    if (!e.target.matches('[data-compare]')) return;
-    var checked = document.querySelectorAll('[data-compare]:checked');
-    if (checked.length > 3) { e.target.checked = false; toast('You can compare up to 3 products.', 'error'); checked = document.querySelectorAll('[data-compare]:checked'); }
-    var bar = document.getElementById('compare-bar'); bar.hidden = !checked.length;
-    bar.querySelector('[data-compare-count]').textContent = checked.length + ' selected';
   });
 })();
 
@@ -739,9 +732,11 @@ document.addEventListener('DOMContentLoaded', function () {
     setStock(card.querySelector('[data-status]'), p);
     var add = card.querySelector('[data-add-cart]');
     if (add && p.status === 'out') { add.disabled = true; add.textContent = 'Out of stock'; }
-    var cmp = card.querySelector('[data-compare]'); if (cmp) cmp.value = p.id;
+    var stars = card.querySelector('[data-card-rating]');
+    if (stars && p.review_count) { stars.textContent = '★ ' + p.rating.toFixed(1) + ' (' + p.review_count + ')'; stars.classList.remove('hidden'); }
     return card;
   }
+  window.fillProductCard = fillCard;                 // also used by assets/js/shop-extras.js
 
   /* ---------- Home page: categories and the 8 newest products ---------- */
   var homeCats = document.querySelector('[data-home-categories]'), homeProducts = document.querySelector('[data-home-products]');
@@ -908,7 +903,7 @@ document.addEventListener('DOMContentLoaded', function () {
 (function () {
   var money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
   function price(n) { return money.format(Number(n) || 0); }
-  var base = location.pathname.indexOf('/customer/') > -1 ? '' : 'customer/';   // 404.html sits in the root
+  var base = '/customer/';   // from the site root, so it also works on the 404 page at any address
   var STATUS_TEXT = { 'in': 'In stock', out: 'Out of stock', unavailable: 'Unavailable' };
   function signedIn() { var u = Session.user(); return !!(Session.token() && u && u.role === 'customer'); }
   function goSignIn() {

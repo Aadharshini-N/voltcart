@@ -185,7 +185,6 @@ img{max-width:100%}
 .product-card{position:relative;display:flex;flex-direction:column;gap:var(--s1);padding:var(--s2)}
 .product-card .media{aspect-ratio:1;border-radius:12px;background:var(--primary-soft);display:grid;place-items:center;font-size:2rem;color:var(--primary)}
 .product-card h3{font-size:1rem}.price{font:800 1.1rem var(--font-head)}
-.compare-check{display:flex;align-items:center;gap:6px;font-size:.85rem;min-height:44px}
 #product-grid.list{grid-template-columns:1fr}
 #product-grid.list .product-card{flex-direction:row;align-items:center}
 #product-grid.list .media{width:120px;flex:none}
@@ -207,8 +206,6 @@ img{max-width:100%}
 .stars label{font-size:1.6rem;cursor:pointer;color:var(--border);padding:0 2px}
 .stars input:checked ~ label,.stars label:hover,.stars label:hover ~ label{color:var(--highlight)}
 .stars input:focus-visible + label{outline:3px solid var(--accent)}
-.compare-bar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;justify-content:center;align-items:center;gap:var(--s2);padding:var(--s1);background:var(--ink);color:#fff}
-.compare-bar[hidden]{display:none}
 .stack{display:grid;gap:var(--s2)}
 .empty.flat{border:0}.section.flush{padding-top:0}
 
@@ -395,3 +392,7 @@ body.is-loading{cursor:progress}
 .btn.is-disabled{opacity:.5;cursor:not-allowed;transform:none}
 [data-theme="dark"] .drawer-name,[data-theme="dark"] .cart-row h3 a{color:var(--ink)}
 .cart-row .stock-badge{justify-self:start}
+
+/* Product page: keep the details packed at the top, so the stock badge is not stretched to fill the column */
+.product-layout > .stack{align-content:start}
+.product-layout > .stack > .stock-badge{justify-self:start}

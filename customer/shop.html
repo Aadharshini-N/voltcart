@@ -32,7 +32,7 @@
 </div></header>
 
 <main><div class="container">
-<!-- Views: #products, #product, #compare -->
+<!-- Views: #products, #product -->
 <section data-view="products">
   <ol class="crumbs"><li><a href="home.html">Home</a></li><li>Products</li></ol>
   <div class="toolbar-row"><h1>Products</h1>
@@ -66,8 +66,7 @@
   <template id="tpl-product-card"><article class="card product-card" data-product-id="">
     <a class="media" href="#" data-product-link tabindex="-1" aria-hidden="true"><i class="bi bi-image"></i></a>
     <p class="muted card-cat" data-card-category></p>
-    <h3><a href="#" data-product-link data-card-name></a></h3><div class="price" data-card-price></div><span class="stock-badge" data-status></span>
-    <label class="compare-check"><input type="checkbox" data-compare> Compare</label>
+    <h3><a href="#" data-product-link data-card-name></a></h3><div class="price" data-card-price></div><div class="muted hidden" data-card-rating></div><span class="stock-badge" data-status></span>
     <button class="btn btn-primary" type="button" data-add-cart>Add to cart</button></article></template>
 </section>
 
@@ -80,42 +79,37 @@
   <div class="hidden" data-product-detail>
   <div class="product-layout" data-product-id="">
     <div><div class="gallery-main" aria-label="Product image" data-pd-main><i class="bi bi-image"></i></div><div class="gallery-thumbs" aria-label="Image thumbnails" data-pd-thumbs></div></div>
-    <div class="stack"><p class="muted" data-pd-category></p><h1 data-pd-name>-</h1><div class="price" data-pd-price>-</div><span class="stock-badge" data-pd-stock>Stock status -</span>
+    <div class="stack"><p class="muted" data-pd-category></p><h1 data-pd-name>-</h1><div class="price" data-pd-price>-</div><div data-pd-rating class="muted">No ratings yet</div><span class="stock-badge" data-pd-stock>Stock status -</span>
       <div><label class="sr-only" for="qty">Quantity</label><div class="qty" data-qty><button type="button" data-qty-minus aria-label="Decrease">-</button><input id="qty" name="quantity" value="1" inputmode="numeric" data-pd-qty><button type="button" data-qty-plus aria-label="Increase">+</button></div></div>
       <!-- Add to cart: enabled by script.js once the product loads and is in stock (Cart block, step B2) -->
       <div class="toolbar-row"><button class="btn btn-primary" type="button" disabled data-pd-add><i class="bi bi-cart-plus"></i> Add to cart</button>
         <button class="btn btn-light" type="button" data-copy-link><i class="bi bi-share"></i> Copy link</button></div>
-      <form data-validate data-success="Prototype: no delivery check is made. This will work once a backend is added."><div class="field"><label for="pin">Delivery pincode</label>
-        <div class="toolbar-row"><input class="input" id="pin" name="pincode" inputmode="numeric" required><button class="btn btn-light" type="submit">Check</button></div><span class="error-msg">Enter a 6-digit pincode.</span></div><div class="form-success" role="status"></div></form>
     </div>
   </div>
-  <div class="tabs" role="tablist"><button class="tab active" type="button" data-tab="t-desc">Description</button><button class="tab" type="button" data-tab="t-spec">Specifications</button><button class="tab" type="button" data-tab="t-rev">Reviews</button><button class="tab" type="button" data-tab="t-qa">Q&amp;A</button></div>
+  <div class="tabs" role="tablist"><button class="tab active" type="button" data-tab="t-desc">Description</button><button class="tab" type="button" data-tab="t-spec">Specifications</button><button class="tab" type="button" data-tab="t-rev">Reviews</button></div>
   <div class="tab-panel" id="t-desc"><p class="muted pd-desc" data-pd-desc>No description yet.</p></div>
   <div class="tab-panel hidden" id="t-spec"><p class="muted" data-pd-specs-empty>No specifications yet.</p><dl class="review-list spec-list hidden" data-pd-specs></dl></div>
   <div class="tab-panel hidden" id="t-rev">
-    <!-- Reviews list: rows come from #tpl-review-item. Empty state shows until a backend fills the list. -->
+    <!-- Reviews: loaded and saved by assets/js/reviews.js (GET and POST /api/products/{id}/reviews) -->
     <ul class="review-items hidden" data-review-list data-state="empty" aria-label="Reviews"></ul>
     <div class="empty flat" data-reviews-empty><span class="ico"><i class="bi bi-chat-square-text"></i></span><h3>No reviews yet.</h3><p>Be the first to share what you think of this product.</p><button class="btn btn-primary" type="button" data-focus="rv">Write a review</button></div>
     <template id="tpl-review-item"><li class="card review-item" data-review-id="">
       <div class="review-top"><strong data-review-author></strong><span class="muted" data-review-date></span></div>
       <div class="stars-static" data-review-stars></div><p data-review-comment></p></li></template>
-    <form class="card stack" data-validate data-success="Thanks. Reviews are not stored in this prototype."><h3>Write a review</h3>
+    <p class="card muted hidden" data-review-signin><a href="../index.html#login">Sign in</a> to write a review.</p>
+    <p class="card muted hidden" data-review-done>You have reviewed this product.</p>
+    <form class="card stack hidden" id="review-form" data-validate><h3>Write a review</h3>
       <div class="stars" role="radiogroup" aria-label="Rating"><input type="radio" id="s5" name="rating" value="5"><label for="s5" aria-label="5 stars">&#9733;</label><input type="radio" id="s4" name="rating" value="4"><label for="s4" aria-label="4 stars">&#9733;</label><input type="radio" id="s3" name="rating" value="3"><label for="s3" aria-label="3 stars">&#9733;</label><input type="radio" id="s2" name="rating" value="2"><label for="s2" aria-label="2 stars">&#9733;</label><input type="radio" id="s1" name="rating" value="1"><label for="s1" aria-label="1 star">&#9733;</label></div>
-      <div class="field"><label for="rv">Your review</label><textarea class="input" id="rv" name="comment" rows="3" required></textarea><span class="error-msg">Write a short review.</span></div>
-      <button class="btn btn-primary" type="submit">Submit review</button><div class="form-success" role="status"></div></form></div>
-  <div class="tab-panel hidden" id="t-qa"><p class="muted">No questions yet.</p></div>
+      <div class="field"><label for="rv">Your review</label><textarea class="input" id="rv" name="comment" rows="3" maxlength="1000" required></textarea><span class="error-msg">Write a short review.</span></div>
+      <button class="btn btn-primary" type="submit">Submit review</button></form></div>
   </div><!-- /data-product-detail -->
   <h2 class="section-head">Recently viewed</h2>
-  <div class="empty"><span class="ico"><i class="bi bi-clock-history"></i></span><h3>Nothing viewed yet.</h3><p>Products you open will show up here.</p></div>
+  <!-- Filled by assets/js/shop-extras.js. The ids are remembered in this browser only. -->
+  <div class="grid hidden" data-recent-grid aria-label="Recently viewed products"></div>
+  <div class="empty" data-recent-none><span class="ico"><i class="bi bi-clock-history"></i></span><h3>Nothing viewed yet.</h3><p>Other products you open will show up here.</p></div>
 </section>
 
-<section data-view="compare" class="hidden">
-  <ol class="crumbs"><li><a href="home.html">Home</a></li><li><a href="#products">Products</a></li><li>Compare</li></ol>
-  <h1>Compare products</h1><p class="muted">Pick up to 3 products to compare side by side.</p>
-  <div class="empty"><span class="ico"><i class="bi bi-columns-gap"></i></span><h3>Nothing to compare yet.</h3><p>Tick Compare on a product card to add it here.</p><a class="btn btn-primary" href="#products">Browse products</a></div>
-</section>
 </div></main>
-<div class="compare-bar" id="compare-bar" hidden><span data-compare-count>0 selected</span><a class="btn btn-amber" href="#compare">Compare</a></div>
 <div class="overlay" id="filter-overlay"></div>
 
 <footer class="footer"><div class="container">
@@ -124,7 +118,7 @@
     <div><h3>Shop</h3><a href="shop.html">All products</a><a href="cart.html">Cart</a><a href="cart.html#checkout">Checkout</a></div>
     <div><h3>Account</h3><a href="account.html">My account</a><a href="account.html#orders">My orders</a><a href="../index.html" data-logout>Sign out</a></div>
   </div>
-  <div class="footer-bottom">&copy; VoltCart. Frontend prototype.</div>
+  <div class="footer-bottom">&copy; VoltCart.</div>
 </div></footer>
 
 <div class="overlay" id="overlay" data-close-cart></div>
@@ -136,4 +130,6 @@
     <p>Add a product to see it here.</p><a class="btn btn-primary" href="shop.html">Start shopping</a></div></div>
 </aside>
 <script src="../assets/js/script.js"></script>
+<script src="../assets/js/reviews.js"></script>
+<script src="../assets/js/shop-extras.js"></script>
 </body></html>

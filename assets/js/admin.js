@@ -280,7 +280,6 @@ document.addEventListener('DOMContentLoaded', function () {
       // data-api forms (category, product) are sent by the catalog code at the end of this file
       if (form.dataset.api !== undefined) { form.dispatchEvent(new CustomEvent('validsubmit')); return; }
       if (form.dataset.next) window.location.href = form.dataset.next;
-      else { toast('Saved. This is a prototype, so nothing is stored.', 'success'); if (form.closest('.modal')) closeModals(); }
     });
     form.addEventListener('input', function (e) { e.target.classList.remove('invalid'); });
   });

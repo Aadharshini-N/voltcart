@@ -34,7 +34,7 @@
 <main>
   <section class="hero"><div class="container">
     <h1>Smart tech for everyday life.</h1>
-    <p>Browse the latest electronics, compare options and check out in a few taps.</p>
+    <p>Browse the latest electronics and check out in a few taps.</p>
     <div class="actions">
       <a class="btn btn-primary" href="shop.html"><i class="bi bi-grid"></i> Shop products</a>
       <a class="btn btn-outline" href="account.html#orders">Track an order</a>
@@ -59,11 +59,11 @@
     <div class="empty" data-home-products-empty><span class="ico"><i class="bi bi-box-seam"></i></span>
       <h3>No products yet.</h3><p>Featured products will appear here soon.</p>
       <a class="btn btn-primary" href="shop.html">Go to products</a></div>
-    <!-- Product card for the home page (no compare box). Add to cart is connected in step B2. -->
+    <!-- Product card for the home page Add to cart is connected in step B2. -->
     <template id="tpl-product-card"><article class="card product-card" data-product-id="">
       <a class="media" href="#" data-product-link tabindex="-1" aria-hidden="true"><i class="bi bi-image"></i></a>
       <p class="muted card-cat" data-card-category></p>
-      <h3><a href="#" data-product-link data-card-name></a></h3><div class="price" data-card-price></div><span class="stock-badge" data-status></span>
+      <h3><a href="#" data-product-link data-card-name></a></h3><div class="price" data-card-price></div><div class="muted hidden" data-card-rating></div><span class="stock-badge" data-status></span>
       <a class="btn btn-primary" href="#" data-product-link>View product</a></article></template>
   </div></section>
 </main>
@@ -74,7 +74,7 @@
     <div><h3>Shop</h3><a href="shop.html">All products</a><a href="cart.html">Cart</a><a href="cart.html#checkout">Checkout</a></div>
     <div><h3>Account</h3><a href="account.html">My account</a><a href="account.html#orders">My orders</a><a href="../index.html" data-logout>Sign out</a></div>
   </div>
-  <div class="footer-bottom">&copy; VoltCart. Frontend prototype.</div>
+  <div class="footer-bottom">&copy; VoltCart.</div>
 </div></footer>
 
 <div class="overlay" id="overlay" data-close-cart></div>

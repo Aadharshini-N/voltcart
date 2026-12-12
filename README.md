@@ -1,6 +1,8 @@
-# VoltCart (frontend, backend-ready)
+# VoltCart
 
-The customer site and the admin panel are finished as a **frontend only**. There is no backend and nothing is stored or sent. Every list, table and chart shows an empty state, and totals show "-". Add your database and server later using this guide.
+An electronics store built as a student project: a customer site and an admin panel in plain HTML, CSS and JavaScript, with a FastAPI + SQLAlchemy backend. The database is SQLite for now (MySQL is the next step). Payment is cash on delivery only. No sample data: everything starts empty.
+
+Not built yet: forgot password (it needs an email service, so no reset link is sent) and online payment.
 
 ## Run locally (frontend and backend together)
 You need Python 3.10 or newer. Run these in the `smartstore` folder:
@@ -23,7 +25,7 @@ Open the site through this address, not by double-clicking the HTML files: the p
 On the first start the server creates `backend/.env` (with a random `SECRET_KEY`) and the database file `backend/voltcart.db`. Both stay on your computer. Never share or upload them. The database starts empty.
 
 ### What the backend does so far
-- **Tables:** `users`, `categories`, `products`, `cart_items`, `addresses`, `orders`, `order_items`, `order_requests`, `activity_log` and `store_settings` (one row). Everything starts empty.
+- **Tables:** `users`, `categories`, `products`, `cart_items`, `addresses`, `orders`, `order_items`, `order_requests`, `activity_log`, `reviews` and `store_settings` (one row). Everything starts empty.
 - **Login:** customer register, login, forgot password (no email is sent yet, so no reset link arrives), logout, me. Admin login, logout, me. Passwords use bcrypt, tokens are JWT (7 days, `TOKEN_MINUTES` in `.env`). Wrong logins get one message, and 8 tries a minute per email and address are allowed.
 - **Categories (admin only):** list, add, edit, delete, reorder. Names must be unique. A category that still has products cannot be deleted.
 - **Products (admin only):** list with search, category and status filters, get, add, edit, delete, bulk delete. The list returns the newest 200 matches with a `total`.
@@ -46,6 +48,11 @@ On the first start the server creates `backend/.env` (with a random `SECRET_KEY`
   - *Reports:* for a date range of up to one year. Revenue and top products leave out cancelled orders, the Orders count includes them, and average order value is revenue divided by the orders not cancelled. Export CSV downloads the range on screen.
   - *Activity:* table `activity_log`. Records admin logins, creates, updates, deletes and status changes from this step on, never passwords. Search by user or target, filter by action and date, newest 200 with a `total`.
 
+- **Reviews and recently viewed (step 6):**
+  - *Reviews:* table `reviews`, `/api/products/{id}/reviews` in `backend/routes/reviews.py`, `assets/js/reviews.js`. Anyone can read them. Only a signed-in customer can write one (rating 1 to 5 and up to 1000 characters), one per product; buying the product is not required. The review shows the name given at registration. The average is over all reviews of the product, rounded to 1 decimal (`backend/ratings.py`), and also appears on product cards. The newest 100 are listed. Reviews are removed with the product or the account. There is no editing or deleting of a single review.
+  - *Recently viewed:* up to 4 other products on the product page, remembered in this browser.
+  - The delivery pincode check and the Q&A tab were removed, because nothing was behind them, and product comparison was removed because it is not wanted.
+
 Your `uploads` folder and `backend/voltcart.db` hold your real data. Back them up together and do not share them. If you ran the first backend version, its empty `products` table is replaced automatically on the next start.
 
 ## Structure
@@ -60,12 +67,14 @@ smartstore/
   admin/
     login.html            admin sign in
     panel.html            all admin views (below)
-  backend/                FastAPI server (main.py, models.py, security.py, uploads.py, create_admin.py, routes/auth.py, categories.py, products.py, shop.py, cart.py)
+  backend/                FastAPI server (main.py, models.py, security.py, uploads.py, create_admin.py, routes/)
   uploads/                product images (created on first start, not in the zip)
   requirements.txt        Python packages
   assets/
     css/style.css         customer styles       css/admin.css   admin styles
     js/script.js          customer scripts      js/admin.js     admin scripts
+    js/reviews.js         product reviews
+    js/shop-extras.js     recently viewed
 ```
 
 Admin views (`admin/panel.html#...`): `#dashboard #products #product-form #categories #orders #order-detail #inventory #customers #reports #activity #settings`.
@@ -74,8 +83,8 @@ Customer views: cart.html has `#cart` and `#checkout` (4 steps: address, deliver
 
 ## Backend guide
 
-### 1. Set the API URLs
-`const API = { ... }` sits at the top of `assets/js/admin.js` and `assets/js/script.js`. Change the placeholder paths to your server. Nothing calls them until you use `apiFetch()`.
+### 1. API URLs
+`const API = { ... }` sits at the top of `assets/js/admin.js` and `assets/js/script.js`. All calls go through `apiFetch()`.
 
 ### 2. Login (done)
 Forms marked `data-auth="login|register|forgot"` are sent by `submitAuth()` in each script. Request body: `{ email, password }`. Response: `{ token, user: { id, name, role } }`. `Session.save(data)` stores the response. `logout()` tells the server, clears the session and opens the login page. Every Logout and Sign out link has `data-logout`.
@@ -114,18 +123,16 @@ Row and card templates: product, category, order, inventory, customer, activity,
 ### 5. Forms
 Forms use `form[data-validate]`. On success they redirect to `data-next` or show `data-success`. Replace that with your request in the handler. Field names are: `name, description, category, price, stock, status, email, password, phone, address, city, state, pincode`. Forms with `data-api` are sent by the catalog code at the end of `admin.js` after they pass the checks (the form fires a `validsubmit` event). Product images go as `multipart/form-data` (field `images`, 2 MB and 8 images maximum, checked again on the server).
 
-### 6. Your server should
-- Validate everything again (the frontend checks are only for comfort).
-- Check the role on every admin route.
-- Return `{ message }` with a 4xx or 5xx status for errors (shown in a toast).
-- Allow only forward order status moves: pending, confirmed, packed, shipped, delivered (cancelled from pending, confirmed or packed).
-- Never accept card details through this frontend. Use a payment provider's hosted page.
-- Prefer an `httpOnly` cookie for the session over localStorage, and remove the Authorization header in `apiFetch` if you do.
+### 6. Rules the server follows
+- Validates everything again (the frontend checks are only for comfort).
+- Checks the role on every admin and customer route.
+- Returns `{ message }` with a 4xx or 5xx status for errors (shown in a toast).
+- Allows only forward order status moves: pending, confirmed, packed, shipped, delivered (cancelled from pending, confirmed or packed).
+- Never accepts card details.
 
-### Prototype-only behaviour to replace
-The saved cart and the signed-in preview (`setSignedIn`) are demo behaviour in the browser. Move them to your API.
+Later improvement: keep the session in an `httpOnly` cookie instead of localStorage.
 
-## Endpoints (placeholders)
+## Endpoints
 
 ### Admin (`admin.js`)
 | Area | Endpoint | Suggested calls |
@@ -147,11 +154,11 @@ The saved cart and the signed-in preview (`setSignedIn`) are demo behaviour in t
 | auth | `/api/auth/login`, `/register`, `/forgot-password`, `/logout`, `/me` | POST, POST, POST, POST, GET |
 | products | `/api/products` | GET (?q &category &price_min &price_max &stock &sort &page), GET /:id |
 | categories | `/api/categories` | GET |
-| reviews | `/api/products/:id/reviews` | GET, POST |
+| reviews | `/api/products/:id/reviews` | GET returns `{ items, count, average, mine }`, POST `{ rating, comment }` returns the same |
 | cart | `/api/cart` | GET, POST, PATCH /:productId, DELETE /:productId |
 | checkout | `/api/checkout` | GET (cart plus `delivery`), POST (returns the Order) |
 | orders | `/api/orders` | GET, GET /:id, POST /:id/cancel, POST /:id/return |
-| account | `/api/account` | GET, PATCH, POST /password, DELETE |
+| account | `/api/account` | GET, DELETE `{ password }` |
 | addresses | `/api/addresses` | GET, POST, PATCH /:id, DELETE /:id |
 
 ## Data shapes
@@ -159,7 +166,7 @@ Dates are `YYYY-MM-DD` (times are ISO 8601). Money is a number. The same shapes 
 
 **Auth**: login `{ email, password }` returns `{ token, user: { id, name, role } }`. Register `{ name, email, phone, password, confirm_password }`. Forgot `{ email }`.
 
-**Product**: `{ id, name, description, category: categoryId, category_name, price: number, stock: integer, status: "active"|"inactive", images: string[], specs: [{ name, value }] }` (customer view uses `status: "in"|"out"` and `rating`). Add and edit send `multipart/form-data`: `name, description, category, price, stock, status`, `specs` (JSON text), `image_order` (JSON text: saved image urls and the word `"new"`, in final order) and the new files in `images`.
+**Product**: `{ id, name, description, category: categoryId, category_name, price: number, stock: integer, status: "active"|"inactive", images: string[], specs: [{ name, value }] }` (customer view uses `status: "in"|"out"`, `rating` (average or null) and `review_count`). Add and edit send `multipart/form-data`: `name, description, category, price, stock, status`, `specs` (JSON text), `image_order` (JSON text: saved image urls and the word `"new"`, in final order) and the new files in `images`.
 
 **Category**: `{ id, name, description, position, product_count }`.
 
