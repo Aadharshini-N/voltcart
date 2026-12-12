@@ -4,12 +4,12 @@ const API = {
   auth:        { login: "/api/admin/auth/login",       // POST { email, password }  ->  { token, user: { id, name, role } }
                  logout: "/api/admin/auth/logout",     // POST
                  me: "/api/admin/auth/me" },           // GET  -> { id, name, role }  (check a saved token)
-  dashboard:   "/api/admin/dashboard",                 // GET  stats, sales, low stock, recent orders
+  dashboard:   "/api/admin/dashboard",                 // GET  stats, sales (last 30 days), low stock, recent orders
   products:    "/api/admin/products",                  // GET list (?q &category &status &page), GET /:id, POST, PATCH /:id, DELETE /:id, POST /bulk-delete { ids }
   categories:  "/api/admin/categories",                // GET, POST, PATCH /:id, DELETE /:id, PATCH /reorder { ids }
   orders:      "/api/admin/orders",                    // GET list (?status &q &start_date &end_date) -> { items, total }, GET /:id, PATCH /:id/status { status }, POST /:id/cancel
-  customers:   "/api/admin/customers",                 // GET list (?q &status), GET /:id, PATCH /:id/status { status }
-  inventory:   "/api/admin/inventory",                 // GET list (?q &level), PATCH /:productId { stock }
+  customers:   "/api/admin/customers",                 // GET list (?q &status) -> { items, total }, GET /:id, PATCH /:id/status { status }
+  inventory:   "/api/admin/inventory",                 // GET list (?q &level) -> { items, total }, PATCH /:productId { stock }
   reports:     "/api/admin/reports",                   // GET (?start_date &end_date), GET /export (CSV)
   activity:    "/api/admin/activity",                  // GET (?q &action &start_date &end_date)
   settings:    "/api/admin/settings"                   // GET, PATCH /profile, PATCH /tax, POST /password
@@ -36,11 +36,14 @@ const API = {
                                   Status moves forward one step at a time: pending > confirmed > packed > shipped > delivered.
                                   Status update request { status }. Cancel (pending, confirmed or packed only) has no body.
    Inventory row                  { product_id, name, category, stock: integer, level: "ok" | "low" | "out" }   update request { stock: integer }
-   Customer (table + drawer)      { id, name, email, phone, joined, orders: integer, status: "active" | "blocked",
-                                    addresses: [{ name, phone, address, city, state, pincode }] }
+                                  "out" is 0 left, "low" is 1 to 5 left (LOW_STOCK in backend/routes/inventory.py), "ok" is more.
+   Customer (table + drawer)      { id, name, email, phone, joined, orders: integer, status: "active" | "blocked" }
+                                  The detail (GET /:id) also has addresses: [{ name, phone, address, city, state, pincode }].
+                                  Status update request { status: "active" | "blocked" }. A blocked customer cannot sign in or order.
    Activity row                   { id, time: ISO string, user: string, action: "login" | "create" | "update" | "delete" | "status", target: string, details: string }
    Dashboard                      { revenue: number, orders: integer, customers: integer, products: integer,
                                     sales: [{ date, total }], low_stock: [{ product_id, name, stock }], recent_orders: [Order] }
+                                  revenue leaves out cancelled orders. sales has one entry per day for the last 30 days.
    Report (range form)            request { start_date, end_date }  response { revenue, orders, new_customers, average_order_value: number,
                                     sales: [{ date, total }], top_products: [{ name, units: integer }] }
    Settings                       profile { name, email, phone, address, city, state, pincode, description }
@@ -484,30 +487,12 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   });
 
-  /* --- Customers: search and status filter. No customers exist yet, so any filter shows "No results". ---
-     With a backend: read q and status here and call API.customers (see the API object at the top). */
-  var cForm = $('#customer-filter'), cBody = $('[data-customer-list]');
-  var cEmpty = $('[data-customers-empty]'), cNone = $('[data-customers-none]');
-  function syncCustomers() {
-    var q = cForm.elements.q.value.trim().toLowerCase(), s = cForm.elements.status.value, shown = 0;
-    all('tr', cBody).forEach(function (r) {
-      var ok = (!q || r.textContent.toLowerCase().indexOf(q) > -1) && (!s || r.dataset.status === s);
-      r.classList.toggle('hidden', !ok); if (ok) shown++;
-    });
-    var has = cBody.rows.length > 0, filtered = !!(q || s);
-    cNone.classList.toggle('hidden', !(filtered && !shown));
-    cEmpty.classList.toggle('hidden', has || filtered);
-  }
-  cForm.addEventListener('submit', function (e) { e.preventDefault(); syncCustomers(); });
-  cForm.elements.status.addEventListener('change', syncCustomers);
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('[data-clear-customer-filters]')) return;
-    cForm.reset(); syncCustomers();
-  });
-  syncCustomers();
+  /* --- Customers: the list, search and status filter are loaded from the server by assets/js/admin-store.js
+         (GET /api/admin/customers). Nothing is filtered in the browser. --- */
 
-  /* --- Block / unblock. Call setCustomerStatus("active" | "blocked") when a customer is loaded into the drawer,
-         setCustomerStatus("") to clear it. The button asks for confirmation, then toggles. --- */
+  /* --- Block / unblock. admin-store.js calls setCustomerStatus("active" | "blocked") when a customer is loaded into
+         the drawer, and setCustomerStatus("") to clear it. The button asks for confirmation here; admin-store.js
+         sends the change (PATCH /api/admin/customers/{id}/status) when the red Confirm button is pressed. --- */
   var drawer = $('#drawer-customer'), blockBtn = $('[data-block-toggle]'), badge = $('[data-cust-status]');
   window.setCustomerStatus = function (status) {
     drawer.dataset.status = status;
@@ -526,11 +511,6 @@ document.addEventListener('DOMContentLoaded', function () {
     $('[data-block-title]').textContent = blocked ? 'Unblock this customer?' : 'Block this customer?';
     $('[data-block-text]').textContent = blocked ? 'The customer will be able to sign in and place orders again.' : 'A blocked customer cannot sign in or place orders.';
     openModal('modal-block');
-  });
-  $('[data-confirm-block]').addEventListener('click', function () {
-    var next = drawer.dataset.status === 'blocked' ? 'active' : 'blocked';
-    setCustomerStatus(next); closeModals();
-    toast('Prototype: the customer is not really ' + (next === 'blocked' ? 'blocked.' : 'unblocked.'), 'success');
   });
 
   /* --- Extra form rules. admin.js already checks required fields; these run first (capture phase) and only
@@ -745,28 +725,10 @@ document.addEventListener('DOMContentLoaded', function () {
   };
   fillOrderDetail(null);
 
-  /* --- Inventory: search and stock level filter. No products exist yet, so any filter shows "No results".
-         Rows carry data-level ("ok", "low" or "out"). With a backend: call API.inventory (see the API object). --- */
-  var inv = $('#inventory-filter'), iBody = $('[data-inventory-list]');
-  var iEmpty = $('[data-inventory-empty]'), iNone = $('[data-inventory-none]');
-  function syncInventory() {
-    var q = inv.elements.q.value.trim().toLowerCase(), lv = inv.elements.level.value, shown = 0;
-    all('tr', iBody).forEach(function (r) {
-      var ok = (!q || r.textContent.toLowerCase().indexOf(q) > -1) && (!lv || r.dataset.level === lv);
-      r.classList.toggle('hidden', !ok); if (ok) shown++;
-    });
-    var has = iBody.rows.length > 0, filtered = !!(q || lv);
-    iNone.classList.toggle('hidden', !(filtered && !shown));
-    iEmpty.classList.toggle('hidden', has || filtered);
-  }
-  inv.addEventListener('submit', function (e) { e.preventDefault(); syncInventory(); });
-  inv.elements.level.addEventListener('change', syncInventory);
-  document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-clear-inventory-filters]')) { inv.reset(); syncInventory(); }
-  });
-  syncInventory();
+  /* --- Inventory: the list, search and stock level filter are loaded from the server by assets/js/admin-store.js
+         (GET /api/admin/inventory). Rows carry data-level ("ok", "low" or "out"). --- */
 
-  // Update stock modal: the row button sets the product name and clears the field
+  // Update stock modal: the row button sets the product name and clears the field. admin-store.js saves it.
   var stockForm = $('#stock-form');
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-open-modal="modal-stock"]'); if (!b) return;

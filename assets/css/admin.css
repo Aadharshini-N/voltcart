@@ -181,6 +181,13 @@ tr:hover td{background:#F8FAFC}
 th .check-cell{margin-right:4px}
 
 /* ===== Step 1 (admin views): dashboard, products, product form, categories ===== */
+/* Sales chart (admin-store.js): a plain SVG bar chart that fills the box once there is data */
+.chart-box.has-chart{display:block;border-style:solid;border-color:transparent;padding:var(--s1)}
+.chart-box svg{width:100%;height:auto;display:block}
+.chart-box .bar{fill:var(--active)}
+.chart-box .bar:hover{opacity:.75}
+.chart-box .axis{stroke:var(--line);stroke-width:1}
+.chart-box .label{fill:var(--muted);font-size:11px}
 .plain-list{list-style:none;padding:0;display:grid;gap:var(--s1)}
 .plain-list li{display:flex;justify-content:space-between;gap:var(--s2);padding:8px 0;border-bottom:1px solid var(--line)}
 .row-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}

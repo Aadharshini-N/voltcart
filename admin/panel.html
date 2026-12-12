@@ -555,7 +555,8 @@
       <div><dt>Status</dt><dd><span class="status" data-cust-status>-</span></dd></div>
     </dl>
     <h4 class="detail-sub">Addresses</h4>
-    <p class="muted">No addresses to show.</p>
+    <ul class="plain-list hidden" data-cust-addresses aria-label="Addresses"></ul>
+    <p class="muted" data-cust-no-addresses>No addresses to show.</p>
   </div>
   <div class="drawer-foot">
     <button class="btn btn-danger" type="button" data-block-toggle disabled><i class="bi bi-slash-circle"></i> <span>Block customer</span></button>
@@ -567,11 +568,10 @@
 <div class="modal" id="modal-stock" hidden><div class="modal-box" aria-labelledby="ms-title">
   <h3 id="ms-title">Update stock</h3>
   <p class="muted" data-stock-product>Choose a product from the inventory list.</p>
-  <form id="stock-form" data-validate data-product-id="" novalidate>
+  <form id="stock-form" data-validate data-api data-product-id="" novalidate>
     <div class="field"><label for="ms-stock">New stock</label>
       <input class="input" id="ms-stock" name="stock" type="number" inputmode="numeric" min="0" step="1" data-whole required>
       <span class="error-msg" aria-live="polite">Enter a whole number, 0 or more.</span></div>
-    <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: nothing is stored.</p>
     <div class="modal-actions"><button class="btn" type="button" data-close-modal>Cancel</button><button class="btn btn-primary" type="submit">Save stock</button></div>
   </form>
 </div></div>
@@ -623,4 +623,5 @@
 <script src="../assets/js/admin.js"></script>
 <script src="../assets/js/admin-settings.js"></script>
 <script src="../assets/js/admin-orders.js"></script>
+<script src="../assets/js/admin-store.js"></script>
 </body></html>

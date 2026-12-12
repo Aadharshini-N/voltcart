@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from .config import ROOT_DIR
 from .database import init_db
-from .routes import account, addresses, admin_orders, auth, cart, categories, checkout, orders, products, settings, shop
+from .routes import account, addresses, admin_orders, auth, cart, categories, checkout, customers, dashboard, inventory, orders, products, settings, shop
 from .uploads import UPLOAD_DIR
 
 app = FastAPI(title="VoltCart API", docs_url="/docs", redoc_url=None)
@@ -24,6 +24,9 @@ app.include_router(addresses.router)     # customer saved addresses: /api/addres
 app.include_router(checkout.router)      # place an order: /api/checkout
 app.include_router(orders.router)        # customer orders: /api/orders
 app.include_router(admin_orders.router)  # admin orders: /api/admin/orders
+app.include_router(dashboard.router)     # admin dashboard: /api/admin/dashboard
+app.include_router(inventory.router)     # admin inventory: /api/admin/inventory
+app.include_router(customers.router)     # admin customers: /api/admin/customers
 
 
 @app.middleware("http")

@@ -38,7 +38,11 @@ On the first start the server creates `backend/.env` (with a random `SECRET_KEY`
 - **Checkout (step 1):** `/api/addresses` (saved addresses, up to 10, own addresses only) and `/api/checkout` for signed-in customers. Standard delivery uses the store's shipping fee and free-shipping limit. Cash on delivery only. Placing an order checks and reduces stock, saves item names, prices and the address as they were, and empties the bought items from the cart, all in one transaction. Deleting an account removes its cart and addresses and keeps its orders.
 - **Customer orders (step 2):** `/api/orders` (own orders only): list with status and order ID filters, detail, cancel (pending, confirmed or packed; puts the stock back) and return request (delivered only, once). The order tracker and printable invoice use it.
 - **Admin orders (step 3):** `/api/admin/orders` in `backend/routes/admin_orders.py` (admin only) and `assets/js/admin-orders.js`. The list filters by status, order ID and date range on the server and returns the newest 200 matches with a `total`. An order opens as `panel.html?order=ID#order-detail`. The status moves only one step forward (pending, confirmed, packed, shipped, delivered), checked and changed in one statement. Cancel works only while the order is pending, confirmed or packed and puts the stock back exactly once. The detail shows the customer's cancel reason or return request, and prints an invoice or a packing slip (the packing slip uses the delivery name and phone).
-- **Not connected yet:** the admin Dashboard, Inventory, Customers, Reports and Activity. They show empty states until built. (Settings is connected, see step B3.)
+- **Admin dashboard, inventory and customers (step 4):** `/api/admin/dashboard`, `/api/admin/inventory` and `/api/admin/customers` (admin only), with `assets/js/admin-store.js`. All numbers and filters are worked out on the server.
+  - *Dashboard:* revenue adds up the totals of orders that are not cancelled. The Orders count is every order placed (cancelled ones included), Customers is every customer account (blocked ones included) and Products is every product. The sales chart shows the last 30 days (cancelled orders left out, days with no sales shown as zero, dates by the store computer's clock). Low stock lists up to 10 active products, lowest first. Recent orders shows the 5 newest.
+  - *Inventory:* a product is **low** at 5 or fewer left (`LOW_STOCK` in `backend/routes/inventory.py`) and **out** at 0. Setting stock takes a whole number from 0 to 1,000,000.
+  - *Customers:* only customer accounts are listed (never admins). Search matches name, email or phone. Blocking sets the account to `blocked`: sign in is refused (403) and every request made with an old token is refused (401), so a blocked customer cannot order. Unblocking restores both. An admin account cannot be blocked from here.
+- **Not connected yet:** the admin Reports and Activity. They show empty states until built. (Settings is connected, see step B3.)
 
 Your `uploads` folder and `backend/voltcart.db` hold your real data. Back them up together and do not share them. If you ran the first backend version, its empty `products` table is replaced automatically on the next start.
 
@@ -125,12 +129,12 @@ The saved cart and the signed-in preview (`setSignedIn`) are demo behaviour in t
 | Area | Endpoint | Suggested calls |
 |---|---|---|
 | auth | `/api/admin/auth/login`, `/logout`, `/me` | POST, POST, GET |
-| dashboard | `/api/admin/dashboard` | GET |
+| dashboard | `/api/admin/dashboard` | GET returns `{ revenue, orders, customers, products, sales, low_stock, recent_orders }` |
 | products | `/api/admin/products` | GET (?q &category &status &limit) returns `{ items, total }`, GET /:id, POST and PATCH /:id (multipart/form-data), DELETE /:id, POST /bulk-delete `{ ids }` |
 | categories | `/api/admin/categories` | GET, POST, PATCH /:id, DELETE /:id, PATCH /reorder |
 | orders | `/api/admin/orders` | GET (?status &q &start_date &end_date) returns `{ items, total }`, GET /:id, PATCH /:id/status `{ status }` (next step only), POST /:id/cancel |
-| customers | `/api/admin/customers` | GET, GET /:id, PATCH /:id/status |
-| inventory | `/api/admin/inventory` | GET (?q &level), PATCH /:productId |
+| customers | `/api/admin/customers` | GET (?q &status) returns `{ items, total }`, GET /:id (adds `addresses`), PATCH /:id/status `{ status: "active" \| "blocked" }` |
+| inventory | `/api/admin/inventory` | GET (?q &level `low` \| `out` \| `ok`) returns `{ items, total }`, PATCH /:productId `{ stock }` |
 | reports | `/api/admin/reports` | GET (?start_date &end_date), GET /export |
 | activity | `/api/admin/activity` | GET (?q &action &start_date &end_date) |
 | settings | `/api/admin/settings` | GET, PATCH /profile, PATCH /tax, POST /password |
