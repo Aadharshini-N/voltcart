@@ -1,4 +1,4 @@
-"""Database tables: users, categories, products, cart items, addresses, orders and store settings. Field names match the data shapes in the frontend scripts."""
+"""Database tables: users, categories, products, cart items, addresses, orders, cancel/return requests and store settings. Field names match the data shapes in the frontend scripts."""
 from datetime import datetime, timezone
 from sqlalchemy import JSON, Boolean, Double, Float, ForeignKey, Integer, String, Text, DateTime, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -115,6 +115,7 @@ class Order(Base):
     total: Mapped[float] = mapped_column(Double)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     items: Mapped[list["OrderItem"]] = relationship(cascade="all, delete-orphan", order_by="OrderItem.id")
+    requests: Mapped[list["OrderRequest"]] = relationship(cascade="all, delete-orphan")
 
 
 class OrderItem(Base):
@@ -126,3 +127,15 @@ class OrderItem(Base):
     name: Mapped[str] = mapped_column(String(120))
     price: Mapped[float] = mapped_column(Double)
     quantity: Mapped[int] = mapped_column(Integer)
+
+
+class OrderRequest(Base):
+    """Why a customer cancelled an order, or asked to return it. At most one of each kind per order."""
+    __tablename__ = "order_requests"
+    __table_args__ = (UniqueConstraint("order_id", "kind", name="uq_request_order_kind"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))                          # cancel | return
+    reason: Mapped[str] = mapped_column(String(40))
+    comment: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

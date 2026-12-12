@@ -23,7 +23,7 @@ Open the site through this address, not by double-clicking the HTML files: the p
 On the first start the server creates `backend/.env` (with a random `SECRET_KEY`) and the database file `backend/voltcart.db`. Both stay on your computer. Never share or upload them. The database starts empty.
 
 ### What the backend does so far
-- **Tables:** `users`, `categories`, `products`, `cart_items`, `addresses`, `orders`, `order_items` and `store_settings` (one row). Everything starts empty.
+- **Tables:** `users`, `categories`, `products`, `cart_items`, `addresses`, `orders`, `order_items`, `order_requests` and `store_settings` (one row). Everything starts empty.
 - **Login:** customer register, login, forgot password (no email is sent yet, so no reset link arrives), logout, me. Admin login, logout, me. Passwords use bcrypt, tokens are JWT (7 days, `TOKEN_MINUTES` in `.env`). Wrong logins get one message, and 8 tries a minute per email and address are allowed.
 - **Categories (admin only):** list, add, edit, delete, reorder. Names must be unique. A category that still has products cannot be deleted.
 - **Products (admin only):** list with search, category and status filters, get, add, edit, delete, bulk delete. The list returns the newest 200 matches with a `total`.
@@ -36,7 +36,8 @@ On the first start the server creates `backend/.env` (with a random `SECRET_KEY`
 - **Store settings and totals (step B3):** `/api/admin/settings` (GET, PATCH /profile, PATCH /tax, POST /password) for the admin Settings page. `calc_totals()` in `backend/totals.py` works out shipping (0 at or above the free-shipping limit), tax and the total, rounded to 2 decimals. `GET /api/cart` returns `subtotal`, `shipping`, `tax` and `total`, and the cart and checkout summaries show them.
 - **Customer account (Profile page):** `/api/account` in `backend/routes/account.py`, for signed-in customers only. `GET` returns the name, email and phone given at registration (never the password) and the Profile page shows them read only, with no editing and no password change. `DELETE` with `{ password }` checks the password, removes the account and its cart, and signs the person out.
 - **Checkout (step 1):** `/api/addresses` (saved addresses, up to 10, own addresses only) and `/api/checkout` for signed-in customers. Standard delivery uses the store's shipping fee and free-shipping limit. Cash on delivery only. Placing an order checks and reduces stock, saves item names, prices and the address as they were, and empties the bought items from the cart, all in one transaction. Deleting an account removes its cart and addresses and keeps its orders.
-- **Not connected yet:** order history and order details, plus the admin Dashboard, Orders, Inventory, Customers, Reports, Activity and Settings. They show empty states until built.
+- **Customer orders (step 2):** `/api/orders` (own orders only): list with status and order ID filters, detail, cancel (pending, confirmed or packed; puts the stock back) and return request (delivered only, once). The order tracker and printable invoice use it.
+- **Not connected yet:** the admin Dashboard, Orders, Inventory, Customers, Reports, Activity and Settings. They show empty states until built.
 
 Your `uploads` folder and `backend/voltcart.db` hold your real data. Back them up together and do not share them. If you ran the first backend version, its empty `products` table is replaced automatically on the next start.
 

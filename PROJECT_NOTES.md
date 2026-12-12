@@ -57,6 +57,7 @@ smartstore/
   assets/js/admin-settings.js   admin settings: profile, tax, password (loads and saves the forms)
   assets/js/addresses.js        account Addresses tab
   assets/js/checkout.js         checkout and order confirmation
+  assets/js/orders.js           account Orders tab and order detail
   backend/
     main.py                     app, routers, error format, which folders are public
     config.py  database.py      settings from .env, database connection, init_db()
@@ -74,6 +75,7 @@ smartstore/
     routes/account.py           /api/account (details, delete)
     routes/addresses.py         /api/addresses (customer)
     routes/checkout.py          /api/checkout (customer): places the order
+    routes/orders.py            /api/orders (customer): list, detail, cancel, return request
   README.md                     full backend guide, endpoints and data shapes
 ```
 Customer session is stored in localStorage key `vc_session`, admin session in `vc_admin_session`.
@@ -88,9 +90,10 @@ New tables are created automatically on server start (`Base.metadata.create_all`
 |---|---|---|
 | B1 to B3, profile | Shop, cart, store settings and totals, account details and delete | Done |
 | 1 | Checkout: saved addresses, delivery, cash on delivery, orders, confirmation | Done |
+| 2 | Customer orders: list, detail, tracker, invoice, cancel, return request | Done |
 
 ## Next step
-Step 2.
+Step 3.
 
 ## Note for step 7 (MySQL)
 `products.price` and the `store_settings` money columns use `Float`, which is single precision on MySQL. Change them to `Double` (the order tables already use it).

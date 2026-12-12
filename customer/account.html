@@ -106,9 +106,10 @@
         <div class="toolbar-row"><h1 class="page-title">Order <span data-order-ref>-</span></h1><span class="stock-badge" data-order-status>Status -</span></div>
         <div class="card"><h2 class="sub-head">Order tracker</h2>
           <!-- 5-step tracker. setOrderStatus("pending" | "confirmed" | "packed" | "shipped" | "delivered") in script.js marks the steps -->
-          <ol class="tracker" data-order-steps aria-label="Order progress"><li>Pending</li><li>Confirmed</li><li>Packed</li><li>Shipped</li><li>Delivered</li></ol></div>
+          <ol class="tracker" data-order-steps aria-label="Order progress"><li>Pending</li><li>Confirmed</li><li>Packed</li><li>Shipped</li><li>Delivered</li></ol>
+          <p class="form-note hidden" data-order-note></p></div>
         <div class="card"><h2 class="sub-head">Items</h2>
-          <div class="empty flat"><span class="ico"><i class="bi bi-box"></i></span><h3>No items to show.</h3><p>The items on this order will be listed here.</p></div>
+          <dl class="summary-rows" data-order-items></dl>
           <dl class="summary-rows">
             <div class="summary-row"><dt>Subtotal</dt><dd>-</dd></div>
             <div class="summary-row"><dt>Shipping</dt><dd>-</dd></div>
@@ -161,10 +162,10 @@
 </div>
 </div></main>
 
-<!-- ===== MODALS (prototype: nothing is sent or stored) ===== -->
+<!-- ===== MODALS ===== -->
 <div class="modal" id="modal-cancel" hidden><div class="modal-box" aria-labelledby="mc-title">
   <h3 id="mc-title">Cancel order</h3><p class="muted">Tell us why you want to cancel.</p>
-  <form data-validate data-success="Prototype: no cancellation is sent. This will work once a backend is added.">
+  <form data-validate id="cancel-form">
     <div class="field"><label for="mc-reason">Reason</label><select class="input" id="mc-reason" name="reason" required><option value="">Choose a reason</option><option value="changed_mind">Changed my mind</option><option value="ordered_by_mistake">Ordered by mistake</option><option value="found_elsewhere">Found it elsewhere</option><option value="other">Other</option></select><span class="error-msg">Choose a reason.</span></div>
     <div class="field"><label for="mc-comment">Comment (optional)</label><textarea class="input" id="mc-comment" name="comment" rows="3"></textarea></div>
     <div class="form-success" role="status"></div>
@@ -173,7 +174,7 @@
 
 <div class="modal" id="modal-return" hidden><div class="modal-box" aria-labelledby="mr-title">
   <h3 id="mr-title">Request a return</h3><p class="muted">Tell us what went wrong.</p>
-  <form data-validate data-success="Prototype: no return request is sent. This will work once a backend is added.">
+  <form data-validate id="return-form">
     <div class="field"><label for="mr-reason">Reason</label><select class="input" id="mr-reason" name="reason" required><option value="">Choose a reason</option><option value="damaged">Item arrived damaged</option><option value="wrong_item">Wrong item received</option><option value="not_as_described">Not as described</option><option value="other">Other</option></select><span class="error-msg">Choose a reason.</span></div>
     <div class="field"><label for="mr-comment">Details</label><textarea class="input" id="mr-comment" name="comment" rows="3" required></textarea><span class="error-msg">Add a few details.</span></div>
     <div class="form-success" role="status"></div>
@@ -224,4 +225,5 @@
 </aside>
 <script src="../assets/js/script.js"></script>
 <script src="../assets/js/addresses.js"></script>
+<script src="../assets/js/orders.js"></script>
 </body></html>
