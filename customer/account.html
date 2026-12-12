@@ -182,7 +182,7 @@
 
 <div class="modal" id="modal-address" hidden><div class="modal-box" aria-labelledby="address-modal-title">
   <h3 id="address-modal-title">Add address</h3>
-  <form data-validate data-success="Prototype: the address is not saved. This will work once a backend is added.">
+  <form data-validate id="address-form">
     <div class="field"><label for="ad-name">Full name</label><input class="input" id="ad-name" name="name" autocomplete="name" required><span class="error-msg">Enter a full name.</span></div>
     <div class="field"><label for="ad-phone">Phone</label><input class="input" id="ad-phone" name="phone" type="tel" autocomplete="tel" required><span class="error-msg">Enter a valid phone number (7 to 15 digits).</span></div>
     <div class="field"><label for="ad-address">Address</label><input class="input" id="ad-address" name="address" autocomplete="street-address" required><span class="error-msg">Enter an address.</span></div>
@@ -195,7 +195,7 @@
 
 <div class="modal" id="modal-delete-address" hidden><div class="modal-box" aria-labelledby="da-title">
   <h3 id="da-title">Delete this address?</h3><p class="muted">This address will be removed from your address book.</p>
-  <div class="modal-actions"><button class="btn btn-light" type="button" data-close-modal>Keep address</button><button class="btn btn-danger" type="button" data-close-modal data-toast="Prototype: nothing was deleted.">Delete address</button></div></div></div>
+  <div class="modal-actions"><button class="btn btn-light" type="button" data-close-modal>Keep address</button><button class="btn btn-danger" type="button" id="address-delete">Delete address</button></div></div></div>
 
 <div class="modal" id="modal-delete" hidden><div class="modal-box" aria-labelledby="del-title">
   <h3 id="del-title">Delete your account?</h3><p class="muted">This removes your profile and addresses and cannot be undone. Enter your password to confirm.</p>
@@ -223,4 +223,5 @@
     <p>Add a product to see it here.</p><a class="btn btn-primary" href="shop.html">Start shopping</a></div></div>
 </aside>
 <script src="../assets/js/script.js"></script>
+<script src="../assets/js/addresses.js"></script>
 </body></html>

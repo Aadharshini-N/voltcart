@@ -55,6 +55,8 @@ smartstore/
   assets/css/style.css          customer styles      assets/css/admin.css   admin styles
   assets/js/script.js           customer scripts     assets/js/admin.js     admin scripts
   assets/js/admin-settings.js   admin settings: profile, tax, password (loads and saves the forms)
+  assets/js/addresses.js        account Addresses tab
+  assets/js/checkout.js         checkout and order confirmation
   backend/
     main.py                     app, routers, error format, which folders are public
     config.py  database.py      settings from .env, database connection, init_db()
@@ -69,6 +71,9 @@ smartstore/
     routes/shop.py              public /api/categories, /api/products
     routes/cart.py              /api/cart (customer)
     routes/settings.py          /api/admin/settings (profile, tax, password)
+    routes/account.py           /api/account (details, delete)
+    routes/addresses.py         /api/addresses (customer)
+    routes/checkout.py          /api/checkout (customer): places the order
   README.md                     full backend guide, endpoints and data shapes
 ```
 Customer session is stored in localStorage key `vc_session`, admin session in `vc_admin_session`.
@@ -77,6 +82,18 @@ New tables are created automatically on server start (`Base.metadata.create_all`
 #
 
 
+
+## Progress
+| Step | What | Status |
+|---|---|---|
+| B1 to B3, profile | Shop, cart, store settings and totals, account details and delete | Done |
+| 1 | Checkout: saved addresses, delivery, cash on delivery, orders, confirmation | Done |
+
+## Next step
+Step 2.
+
+## Note for step 7 (MySQL)
+`products.price` and the `store_settings` money columns use `Float`, which is single precision on MySQL. Change them to `Double` (the order tables already use it).
 
 ## Starting a new chat
 Send this as the first message:

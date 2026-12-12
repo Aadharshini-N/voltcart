@@ -1,6 +1,6 @@
-"""Database tables: users, categories, products, cart items and store settings. Field names match the data shapes in the frontend scripts."""
+"""Database tables: users, categories, products, cart items, addresses, orders and store settings. Field names match the data shapes in the frontend scripts."""
 from datetime import datetime, timezone
-from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text, DateTime, UniqueConstraint
+from sqlalchemy import JSON, Boolean, Double, Float, ForeignKey, Integer, String, Text, DateTime, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .database import Base
 
@@ -75,3 +75,54 @@ class StoreSettings(Base):
     tax_rate: Mapped[float | None] = mapped_column(Float, nullable=True)           # percent, 0 to 100
     shipping_fee: Mapped[float | None] = mapped_column(Float, nullable=True)       # 0 or more
     free_shipping_min: Mapped[float | None] = mapped_column(Float, nullable=True)  # shipping is free at or above this subtotal
+
+
+class Address(Base):
+    """A customer's saved delivery address. Removed with the account."""
+    __tablename__ = "addresses"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    phone: Mapped[str] = mapped_column(String(20))
+    address: Mapped[str] = mapped_column(String(300))
+    city: Mapped[str] = mapped_column(String(80))
+    state: Mapped[str] = mapped_column(String(80))
+    pincode: Mapped[str] = mapped_column(String(6))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Order(Base):
+    """A placed order. The customer, address and money values are copies taken when the order was placed,
+    so later changes (or a deleted account, which sets user_id to NULL) never change past orders.
+    Money uses Double: on MySQL a plain Float loses paise on large amounts."""
+    __tablename__ = "orders"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    status: Mapped[str] = mapped_column(String(20), default="pending")     # pending, confirmed, packed, shipped, delivered, cancelled
+    payment_method: Mapped[str] = mapped_column(String(20), default="cod")
+    customer_name: Mapped[str] = mapped_column(String(120))
+    customer_email: Mapped[str] = mapped_column(String(254))
+    customer_phone: Mapped[str] = mapped_column(String(20), default="")
+    name: Mapped[str] = mapped_column(String(120))                         # delivery address
+    phone: Mapped[str] = mapped_column(String(20))
+    address: Mapped[str] = mapped_column(String(300))
+    city: Mapped[str] = mapped_column(String(80))
+    state: Mapped[str] = mapped_column(String(80))
+    pincode: Mapped[str] = mapped_column(String(6))
+    subtotal: Mapped[float] = mapped_column(Double)
+    shipping: Mapped[float] = mapped_column(Double)
+    tax: Mapped[float] = mapped_column(Double)
+    total: Mapped[float] = mapped_column(Double)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    items: Mapped[list["OrderItem"]] = relationship(cascade="all, delete-orphan", order_by="OrderItem.id")
+
+
+class OrderItem(Base):
+    """One product on an order, with its name and price as they were. product_id becomes NULL if the product is deleted."""
+    __tablename__ = "order_items"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True)
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id", ondelete="SET NULL"), nullable=True, index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    price: Mapped[float] = mapped_column(Double)
+    quantity: Mapped[int] = mapped_column(Integer)

@@ -89,19 +89,18 @@
   <h1 class="page-title">Checkout</h1>
   <div class="cart-layout">
     <!-- One form, four step panels (address, delivery, payment, review). data-stepper is handled by script.js; per-step checks are in the cart block at the end of script.js.
-         Place order opens #confirmation (data-next). -->
-    <form class="card" id="checkout-form" data-stepper data-validate data-next="#confirmation">
+         Saved addresses, delivery, Place order and the confirmation page are handled by assets/js/checkout.js. -->
+    <form class="card" id="checkout-form" data-stepper data-validate>
       <ol class="stepper" aria-label="Checkout steps"><li><span>Address</span></li><li><span>Delivery</span></li><li><span>Payment</span></li><li><span>Review</span></li></ol>
 
       <!-- Step 1: address -->
       <div class="step-panel" data-step="1">
         <h2 tabindex="-1">Delivery address</h2>
         <fieldset class="saved-pick"><legend>Saved addresses</legend>
-          <div data-address-list data-state="empty">
-            <div class="empty flat"><span class="ico"><i class="bi bi-geo-alt"></i></span>
-              <h3>No saved addresses.</h3><p>Add one in your account, or fill in the form below.</p>
-              <a class="btn btn-light" href="account.html#addresses">Manage addresses</a></div>
-          </div>
+          <div data-address-list data-state="loading"></div>
+          <div class="empty flat hidden" data-addresses-empty><span class="ico"><i class="bi bi-geo-alt"></i></span>
+            <h3>No saved addresses.</h3><p>Add one in your account, or fill in the form below.</p>
+            <a class="btn btn-light" href="account.html#addresses">Manage addresses</a></div>
         </fieldset>
         <div class="form-grid">
           <div class="field"><label for="co-name">Full name</label><input class="input" id="co-name" name="name" autocomplete="name" required><span class="error-msg">Enter your full name.</span></div>
@@ -118,8 +117,8 @@
       <!-- Step 2: delivery -->
       <div class="step-panel hidden" data-step="2">
         <h2 tabindex="-1">Delivery</h2>
-        <div class="empty flat"><span class="ico"><i class="bi bi-truck"></i></span>
-          <h3>No delivery options yet.</h3><p>Delivery options will be listed here once the store adds them.</p></div>
+        <label class="pay-option"><input type="radio" name="delivery" value="standard" checked><span>Standard delivery: <strong data-delivery-fee>-</strong></span></label>
+        <p class="form-note hidden" data-delivery-note></p>
         <div class="step-actions"><button class="btn btn-light" type="button" data-step-prev><i class="bi bi-arrow-left"></i> Back</button>
           <button class="btn btn-primary" type="button" data-step-next>Continue to payment</button></div>
       </div>
@@ -128,12 +127,9 @@
       <div class="step-panel hidden" data-step="3">
         <h2 tabindex="-1">Payment method</h2>
         <fieldset class="pay-pick" data-radio-required><legend class="sr-only">Payment method</legend>
-          <label class="pay-option"><input type="radio" name="payment_method" value="cod"><span>Cash on delivery</span></label>
-          <label class="pay-option"><input type="radio" name="payment_method" value="upi"><span>UPI</span></label>
-          <label class="pay-option"><input type="radio" name="payment_method" value="card"><span>Credit or debit card</span></label>
-          <label class="pay-option"><input type="radio" name="payment_method" value="netbanking"><span>Net banking</span></label>
+          <label class="pay-option"><input type="radio" name="payment_method" value="cod" checked><span>Cash on delivery</span></label>
         </fieldset><span class="error-msg" role="alert">Choose a payment method.</span>
-        <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: only your choice of method is kept. No card or account details are asked for or stored.</p>
+        <p class="form-note"><i class="bi bi-info-circle"></i> You pay in cash when the order is delivered.</p>
         <div class="step-actions"><button class="btn btn-light" type="button" data-step-prev><i class="bi bi-arrow-left"></i> Back</button>
           <button class="btn btn-primary" type="button" data-step-next>Continue to review</button></div>
       </div>
@@ -142,7 +138,7 @@
       <div class="step-panel hidden" data-step="4">
         <h2 tabindex="-1">Review your order</h2>
         <h3 class="sub-head">Items</h3>
-        <div class="empty flat"><span class="ico"><i class="bi bi-cart3"></i></span><h3>No items in your cart.</h3><p>Items will be listed here for a final check.</p></div>
+        <dl class="summary-rows" data-review-items></dl>
         <h3 class="sub-head">Deliver to</h3>
         <dl class="review-list">
           <div><dt>Name</dt><dd data-review="name">-</dd></div>
@@ -154,7 +150,6 @@
         </dl>
         <h3 class="sub-head">Payment</h3>
         <dl class="review-list"><div><dt>Method</dt><dd data-review="payment">-</dd></div></dl>
-        <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: no payment is taken and no order is created.</p>
         <div class="step-actions"><button class="btn btn-light" type="button" data-step-prev><i class="bi bi-arrow-left"></i> Back</button>
           <button class="btn btn-primary" type="submit">Place order</button></div>
       </div>
@@ -181,8 +176,7 @@
       <div class="card confirm">
         <span class="ico" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
         <h1 class="page-title" tabindex="-1" data-confirm-title>Thank you for your order.</h1>
-        <p class="muted">A confirmation will be sent to you once the store is connected to a backend.</p>
-        <p class="form-note"><i class="bi bi-info-circle"></i> Prototype: no order was created and no payment was taken.</p>
+        <p class="muted">Your order has been placed. Pay in cash when it is delivered.</p>
         <div class="toolbar-row"><a class="btn btn-primary" href="account.html#orders">View my orders</a><a class="btn btn-light" href="shop.html">Continue shopping</a></div>
       </div>
       <div class="card">
@@ -204,7 +198,7 @@
         <div><dt>Order ID</dt><dd data-confirm="order_id">-</dd></div>
         <div><dt>Date</dt><dd data-confirm="date">-</dd></div>
       </dl>
-      <div class="empty flat"><span class="ico"><i class="bi bi-box"></i></span><h3>No items to show.</h3><p>The items on your order will be listed here.</p></div>
+      <dl class="summary-rows" data-confirm-items></dl>
       <dl class="summary-rows">
         <div class="summary-row"><dt>Subtotal</dt><dd>-</dd></div>
         <div class="summary-row"><dt>Shipping</dt><dd>-</dd></div>
@@ -234,4 +228,5 @@
     <p>Add a product to see it here.</p><a class="btn btn-primary" href="shop.html">Start shopping</a></div></div>
 </aside>
 <script src="../assets/js/script.js"></script>
+<script src="../assets/js/checkout.js"></script>
 </body></html>

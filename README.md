@@ -23,7 +23,7 @@ Open the site through this address, not by double-clicking the HTML files: the p
 On the first start the server creates `backend/.env` (with a random `SECRET_KEY`) and the database file `backend/voltcart.db`. Both stay on your computer. Never share or upload them. The database starts empty.
 
 ### What the backend does so far
-- **Tables:** `users`, `categories`, `products`, `cart_items` and `store_settings` (one row). Everything starts empty.
+- **Tables:** `users`, `categories`, `products`, `cart_items`, `addresses`, `orders`, `order_items` and `store_settings` (one row). Everything starts empty.
 - **Login:** customer register, login, forgot password (no email is sent yet, so no reset link arrives), logout, me. Admin login, logout, me. Passwords use bcrypt, tokens are JWT (7 days, `TOKEN_MINUTES` in `.env`). Wrong logins get one message, and 8 tries a minute per email and address are allowed.
 - **Categories (admin only):** list, add, edit, delete, reorder. Names must be unique. A category that still has products cannot be deleted.
 - **Products (admin only):** list with search, category and status filters, get, add, edit, delete, bulk delete. The list returns the newest 200 matches with a `total`.
@@ -35,7 +35,8 @@ On the first start the server creates `backend/.env` (with a random `SECRET_KEY`
 - **Cart (step B2):** table `cart_items` and `/api/cart` (GET, POST, PATCH, DELETE) in `backend/routes/cart.py`, for signed-in customers only. Quantity is checked against stock on the server, inactive products show as unavailable, and deleted products drop out by themselves. The header badge, the cart drawer, Add to cart buttons and cart.html (with save for later) all use it. The cart is kept in the database, not in the browser.
 - **Store settings and totals (step B3):** `/api/admin/settings` (GET, PATCH /profile, PATCH /tax, POST /password) for the admin Settings page. `calc_totals()` in `backend/totals.py` works out shipping (0 at or above the free-shipping limit), tax and the total, rounded to 2 decimals. `GET /api/cart` returns `subtotal`, `shipping`, `tax` and `total`, and the cart and checkout summaries show them.
 - **Customer account (Profile page):** `/api/account` in `backend/routes/account.py`, for signed-in customers only. `GET` returns the name, email and phone given at registration (never the password) and the Profile page shows them read only, with no editing and no password change. `DELETE` with `{ password }` checks the password, removes the account and its cart, and signs the person out.
-- **Not connected yet:** checkout and orders, plus the admin Dashboard, Orders, Inventory, Customers, Reports, Activity and Settings. They show empty states until built.
+- **Checkout (step 1):** `/api/addresses` (saved addresses, up to 10, own addresses only) and `/api/checkout` for signed-in customers. Standard delivery uses the store's shipping fee and free-shipping limit. Cash on delivery only. Placing an order checks and reduces stock, saves item names, prices and the address as they were, and empties the bought items from the cart, all in one transaction. Deleting an account removes its cart and addresses and keeps its orders.
+- **Not connected yet:** order history and order details, plus the admin Dashboard, Orders, Inventory, Customers, Reports, Activity and Settings. They show empty states until built.
 
 Your `uploads` folder and `backend/voltcart.db` hold your real data. Back them up together and do not share them. If you ran the first backend version, its empty `products` table is replaced automatically on the next start.
 
@@ -140,7 +141,7 @@ The saved cart and the signed-in preview (`setSignedIn`) are demo behaviour in t
 | categories | `/api/categories` | GET |
 | reviews | `/api/products/:id/reviews` | GET, POST |
 | cart | `/api/cart` | GET, POST, PATCH /:productId, DELETE /:productId |
-| checkout | `/api/checkout` | POST (then open `#confirmation`) |
+| checkout | `/api/checkout` | GET (cart plus `delivery`), POST (returns the Order) |
 | orders | `/api/orders` | GET, GET /:id, POST /:id/cancel, POST /:id/return |
 | account | `/api/account` | GET, PATCH, POST /password, DELETE |
 | addresses | `/api/addresses` | GET, POST, PATCH /:id, DELETE /:id |
@@ -164,7 +165,7 @@ Dates are `YYYY-MM-DD` (times are ISO 8601). Money is a number. The same shapes 
 
 **Dashboard**: `{ revenue, orders, customers, products, sales: [{ date, total }], low_stock: [...], recent_orders: [...] }`.
 
-**Checkout**: `{ name, phone, address, city, state, pincode, payment_method }`.
+**Checkout**: `{ name, phone, address, city, state, pincode, payment_method: "cod", expected_total? }`. `expected_total` is the total shown to the customer; if the server works out a different one, the order is refused.
 
 **Review**: `{ id, author, rating: 1-5, comment, date }`. New review `{ rating, comment }`.
 
