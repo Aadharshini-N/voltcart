@@ -7,7 +7,7 @@ const API = {
   dashboard:   "/api/admin/dashboard",                 // GET  stats, sales, low stock, recent orders
   products:    "/api/admin/products",                  // GET list (?q &category &status &page), GET /:id, POST, PATCH /:id, DELETE /:id, POST /bulk-delete { ids }
   categories:  "/api/admin/categories",                // GET, POST, PATCH /:id, DELETE /:id, PATCH /reorder { ids }
-  orders:      "/api/admin/orders",                    // GET list (?status &q &start_date &end_date), GET /:id, PATCH /:id/status { status }
+  orders:      "/api/admin/orders",                    // GET list (?status &q &start_date &end_date) -> { items, total }, GET /:id, PATCH /:id/status { status }, POST /:id/cancel
   customers:   "/api/admin/customers",                 // GET list (?q &status), GET /:id, PATCH /:id/status { status }
   inventory:   "/api/admin/inventory",                 // GET list (?q &level), PATCH /:productId { stock }
   reports:     "/api/admin/reports",                   // GET (?start_date &end_date), GET /export (CSV)
@@ -30,9 +30,11 @@ const API = {
    Order (table + detail)         { id, status: "pending" | "confirmed" | "packed" | "shipped" | "delivered" | "cancelled", date,
                                     customer: { id, name, email, phone }, address: { address, city, state, pincode },
                                     items: [{ product_id, name, quantity: integer, price: number }],
-                                    subtotal, shipping, tax, total: number, payment_method: "cod" | "upi" | "card" | "netbanking" }
+                                    subtotal, shipping, tax, total: number, payment_method: "cod" | "upi" | "card" | "netbanking",
+                                    item_count: integer, cancel_request: { reason, comment, date } | null, return_request: { reason, comment, date } | null }
+                                  address also holds the delivery name and phone: { name, phone, address, city, state, pincode }.
                                   Status moves forward one step at a time: pending > confirmed > packed > shipped > delivered.
-                                  Status update request { status }.
+                                  Status update request { status }. Cancel (pending, confirmed or packed only) has no body.
    Inventory row                  { product_id, name, category, stock: integer, level: "ok" | "low" | "out" }   update request { stock: integer }
    Customer (table + drawer)      { id, name, email, phone, joined, orders: integer, status: "active" | "blocked",
                                     addresses: [{ name, phone, address, city, state, pincode }] }
@@ -432,10 +434,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!select) return;
     select.innerHTML = '';
     var next = STEPS[i + 1], opt = document.createElement('option');
-    opt.value = i < 0 ? '' : next || ''; opt.textContent = i < 0 ? 'No order selected' : next ? next.charAt(0).toUpperCase() + next.slice(1) : 'Order is complete';
+    opt.value = i < 0 ? '' : next || '';
+    opt.textContent = i >= 0 ? (next ? next.charAt(0).toUpperCase() + next.slice(1) : 'Order is complete') : current === 'cancelled' ? 'Order is cancelled' : 'No order selected';
     select.appendChild(opt); select.disabled = saveBtn.disabled = i < 0 || !next;
   };
-  if (saveBtn) saveBtn.addEventListener('click', function () { toast('Status updated. This is a prototype, so nothing is stored.', 'success'); });
+  // Saving the new status is done by assets/js/admin-orders.js (PATCH /api/admin/orders/{id}/status)
 
   // Print the invoice or the packing slip (only that layout shows in the print preview)
   document.querySelectorAll('[data-print]').forEach(function (b) {
@@ -721,46 +724,13 @@ document.addEventListener('DOMContentLoaded', function () {
   function $(s, r) { return (r || document).querySelector(s); }
   function all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 
-  /* --- Orders: status tab, order ID search and date range. No orders exist yet, so any filter shows "No results".
-         With a backend: read the active status, q, start_date and end_date here and call API.orders.
-         Rows carry data-order-id, data-status and data-date="YYYY-MM-DD". --- */
-  var of = $('#order-filter'), tabs = $('[data-status-tabs]'), oBody = $('[data-order-list]');
-  var oEmpty = $('[data-orders-empty]'), oNone = $('[data-orders-none]');
-  function syncOrders() {
-    var st = tabs.dataset.activeStatus || '', q = of.elements.q.value.trim().toLowerCase();
-    var a = of.elements.start_date.value, b = of.elements.end_date.value, shown = 0;
-    all('tr', oBody).forEach(function (r) {
-      var d = r.dataset.date || '';
-      var ok = (!st || r.dataset.status === st) && (!q || (r.dataset.orderId || '').toLowerCase().indexOf(q) > -1) && (!a || d >= a) && (!b || d <= b);
-      r.classList.toggle('hidden', !ok); if (ok) shown++;
-    });
-    var has = oBody.rows.length > 0, filtered = !!(st || q || a || b);
-    oNone.classList.toggle('hidden', !(filtered && !shown));
-    oEmpty.classList.toggle('hidden', has || filtered);
-  }
-  of.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var a = of.elements.start_date, b = of.elements.end_date;
-    if (a.value && b.value && b.value < a.value) { b.focus(); toast('The end date must be on or after the start date.', 'error'); return; }
-    syncOrders();
-  });
-  // The status tab handler in the step 3 block above sets data-active-status first; this runs after it
-  tabs.addEventListener('click', function (e) {
-    var t = e.target.closest('.tab'); if (!t) return;
-    all('.tab', tabs).forEach(function (b) { b.setAttribute('aria-selected', String(b === t)); });
-    syncOrders();
-  });
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('[data-clear-order-filters]')) return;
-    of.reset(); tabs.dataset.activeStatus = '';
-    all('.tab', tabs).forEach(function (b, i) { b.classList.toggle('active', i === 0); b.setAttribute('aria-selected', String(i === 0)); });
-    syncOrders();
-  });
-  syncOrders();
+  /* --- Orders list: the status tabs, order ID search and date range are sent to the server and the rows are drawn
+         by assets/js/admin-orders.js (GET /api/admin/orders). Nothing is filtered in the browser. --- */
 
   /* --- Order detail: no order is loaded yet, so the stepper and status control start empty.
-         With a backend: call setOrderStatus(order.status) after loading an order and fill the [data-od] fields
-         (ref, name, email, phone, date, address, city, state, pincode). Use fillOrderDetail(order) below. --- */
+         admin-orders.js loads an order and calls fillOrderDetail(flat) with ready-to-show text for the [data-od] fields
+         (ref, name, email, phone, date, payment, ship_name, ship_phone, address, city, state, pincode, subtotal, shipping, tax, total)
+         plus id and status. --- */
   var detail = $('[data-view="order-detail"]');
   setOrderStatus('');
   window.fillOrderDetail = function (order) {
@@ -769,7 +739,7 @@ document.addEventListener('DOMContentLoaded', function () {
     all('[data-od]', detail).forEach(function (el) {
       var v = order[el.dataset.od]; el.textContent = v ? v : '-';
     });
-    $('[data-order-ref]', detail).textContent = order.id || '-';
+    $('[data-order-ref]', detail).textContent = order.id ? '#' + order.id : '-';
     $('[data-order-none]', detail).classList.toggle('hidden', !!order.id);
     setOrderStatus(order.status || '');
   };

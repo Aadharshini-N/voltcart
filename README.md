@@ -37,7 +37,8 @@ On the first start the server creates `backend/.env` (with a random `SECRET_KEY`
 - **Customer account (Profile page):** `/api/account` in `backend/routes/account.py`, for signed-in customers only. `GET` returns the name, email and phone given at registration (never the password) and the Profile page shows them read only, with no editing and no password change. `DELETE` with `{ password }` checks the password, removes the account and its cart, and signs the person out.
 - **Checkout (step 1):** `/api/addresses` (saved addresses, up to 10, own addresses only) and `/api/checkout` for signed-in customers. Standard delivery uses the store's shipping fee and free-shipping limit. Cash on delivery only. Placing an order checks and reduces stock, saves item names, prices and the address as they were, and empties the bought items from the cart, all in one transaction. Deleting an account removes its cart and addresses and keeps its orders.
 - **Customer orders (step 2):** `/api/orders` (own orders only): list with status and order ID filters, detail, cancel (pending, confirmed or packed; puts the stock back) and return request (delivered only, once). The order tracker and printable invoice use it.
-- **Not connected yet:** the admin Dashboard, Orders, Inventory, Customers, Reports, Activity and Settings. They show empty states until built.
+- **Admin orders (step 3):** `/api/admin/orders` in `backend/routes/admin_orders.py` (admin only) and `assets/js/admin-orders.js`. The list filters by status, order ID and date range on the server and returns the newest 200 matches with a `total`. An order opens as `panel.html?order=ID#order-detail`. The status moves only one step forward (pending, confirmed, packed, shipped, delivered), checked and changed in one statement. Cancel works only while the order is pending, confirmed or packed and puts the stock back exactly once. The detail shows the customer's cancel reason or return request, and prints an invoice or a packing slip (the packing slip uses the delivery name and phone).
+- **Not connected yet:** the admin Dashboard, Inventory, Customers, Reports and Activity. They show empty states until built. (Settings is connected, see step B3.)
 
 Your `uploads` folder and `backend/voltcart.db` hold your real data. Back them up together and do not share them. If you ran the first backend version, its empty `products` table is replaced automatically on the next start.
 
@@ -127,7 +128,7 @@ The saved cart and the signed-in preview (`setSignedIn`) are demo behaviour in t
 | dashboard | `/api/admin/dashboard` | GET |
 | products | `/api/admin/products` | GET (?q &category &status &limit) returns `{ items, total }`, GET /:id, POST and PATCH /:id (multipart/form-data), DELETE /:id, POST /bulk-delete `{ ids }` |
 | categories | `/api/admin/categories` | GET, POST, PATCH /:id, DELETE /:id, PATCH /reorder |
-| orders | `/api/admin/orders` | GET (?status &q &start_date &end_date), GET /:id, PATCH /:id/status |
+| orders | `/api/admin/orders` | GET (?status &q &start_date &end_date) returns `{ items, total }`, GET /:id, PATCH /:id/status `{ status }` (next step only), POST /:id/cancel |
 | customers | `/api/admin/customers` | GET, GET /:id, PATCH /:id/status |
 | inventory | `/api/admin/inventory` | GET (?q &level), PATCH /:productId |
 | reports | `/api/admin/reports` | GET (?start_date &end_date), GET /export |
@@ -156,7 +157,7 @@ Dates are `YYYY-MM-DD` (times are ISO 8601). Money is a number. The same shapes 
 
 **Category**: `{ id, name, description, position, product_count }`.
 
-**Order**: `{ id, status: "pending"|"confirmed"|"packed"|"shipped"|"delivered"|"cancelled", date, customer: { id, name, email, phone }, address: { address, city, state, pincode }, items: [{ product_id, name, quantity, price }], subtotal, shipping, tax, total, payment_method: "cod"|"upi"|"card"|"netbanking" }`. Status update: `{ status }`.
+**Order**: `{ id, status: "pending"|"confirmed"|"packed"|"shipped"|"delivered"|"cancelled", date, customer: { id, name, email, phone }, address: { address, city, state, pincode }, items: [{ product_id, name, quantity, price }], subtotal, shipping, tax, total, payment_method: "cod"|"upi"|"card"|"netbanking" }`. `address` also holds the delivery `name` and `phone`. Admin orders add `item_count`, `cancel_request` and `return_request` (each `{ reason, comment, date }` or `null`). Status update: `{ status }`, one step forward only. Cancel has no body.
 
 **Inventory row**: `{ product_id, name, category, stock, level: "ok"|"low"|"out" }`. Update: `{ stock }`.
 

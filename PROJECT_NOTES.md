@@ -55,6 +55,7 @@ smartstore/
   assets/css/style.css          customer styles      assets/css/admin.css   admin styles
   assets/js/script.js           customer scripts     assets/js/admin.js     admin scripts
   assets/js/admin-settings.js   admin settings: profile, tax, password (loads and saves the forms)
+  assets/js/admin-orders.js     admin orders: list and filters, detail, next status, cancel, print (loads and saves)
   assets/js/addresses.js        account Addresses tab
   assets/js/checkout.js         checkout and order confirmation
   assets/js/orders.js           account Orders tab and order detail
@@ -76,6 +77,7 @@ smartstore/
     routes/addresses.py         /api/addresses (customer)
     routes/checkout.py          /api/checkout (customer): places the order
     routes/orders.py            /api/orders (customer): list, detail, cancel, return request
+    routes/admin_orders.py      /api/admin/orders (admin): list with filters, detail, next status, cancel
   README.md                     full backend guide, endpoints and data shapes
 ```
 Customer session is stored in localStorage key `vc_session`, admin session in `vc_admin_session`.
@@ -91,9 +93,10 @@ New tables are created automatically on server start (`Base.metadata.create_all`
 | B1 to B3, profile | Shop, cart, store settings and totals, account details and delete | Done |
 | 1 | Checkout: saved addresses, delivery, cash on delivery, orders, confirmation | Done |
 | 2 | Customer orders: list, detail, tracker, invoice, cancel, return request | Done |
+| 3 | Admin orders: list with status, order ID and date filters, detail, print, forward-only status, cancel before shipped (stock restored once), customer cancel reason and return request | Done |
 
 ## Next step
-Step 3.
+Step 4.
 
 ## Note for step 7 (MySQL)
 `products.price` and the `store_settings` money columns use `Float`, which is single precision on MySQL. Change them to `Double` (the order tables already use it).
